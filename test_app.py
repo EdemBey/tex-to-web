@@ -11,7 +11,7 @@ import pymupdf
 
 import app
 import tex
-from convert import split_floats
+from convert import read_tex, split_floats
 
 MAIN = r"""\documentclass{article}
 \usepackage[utf8]{inputenc}
@@ -145,6 +145,11 @@ class Test(unittest.TestCase):
         self.assertIn(r"\tag{1.1}\label{eq:a}", self.article(slug))
         self.assertIn('tags: "none"', self.article(slug))
 
+    def test_windows_line_ends(self):
+        path = self.root / "a.tex"
+        path.write_bytes(b"a\r\nb")
+        self.assertEqual(read_tex(path), "a\nb")
+
     def test_split_floats(self):
         for block in (
             r"\begin{table}\begin{tabular}{l}a\end{tabular}\caption{A {x}}\label{a}"
@@ -198,6 +203,31 @@ Math $x\in\R^n$ and $\bx$. \citeauthor{k} (\citeyear{k}), \citet{k}. \fbox{boxed
         self.assertNotIn("framed", (app.SITE / "p/web-drawing-2.svg").read_text(encoding="utf-8"))
         self.assertIn(r"\ce", warnings)
         self.assertIn("Не нарисовано рисунков TikZ и алгоритмов: 1", warnings)
+
+    def test_acm_bibliography(self):
+        folder = app.ARTICLES / "acm"
+        folder.mkdir(parents=True)
+        (folder / "main.tex").write_text(r"""\documentclass{article}\title{T}\begin{document}\maketitle
+\markboth{Journal}%
+{Header}\begin{CCSXML}<ccs2012>
+\end{CCSXML}See \cite{k}. \bibliography{refs}\end{document}""")
+        (folder / "main.bbl").write_text(r"""\begin{thebibliography}{1}
+\bibitem[Bi and Tang(2020)]%
+        {k}
+\bibfield{author}{\bibinfo{person}{Xiang Bi}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Motives}.
+\showISSN{1354-8565}
+\urldef\tempurl%
+\url{https://doi.org/10.1}
+\showDOI{\tempurl}
+\end{thebibliography}""")
+        with patch.object(tex, "available", return_value=False):
+            self.assertEqual(app.build(), [])
+        text = self.article("acm")
+        for part in ('[<a href="#ref-k">1</a>]', "Xiang Bi", "2020", "Motives", 'href="https://doi.org/10.1"'):
+            self.assertIn(part, text)
+        for part in ("ccs2012", "1354", "tempurl", "Header"):
+            self.assertNotIn(part, text)
 
 
 if __name__ == "__main__":

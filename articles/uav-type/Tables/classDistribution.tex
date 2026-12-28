@@ -1,0 +1,55 @@
+\begin{table*}[!htb]\centering
+\begin{threeparttable}[!htb]\centering
+\scriptsize
+\begin{tabular}{lrrrrrrrr}\toprule
+&Features &Quad Count &Fixed Count &Hex Count &Quad Data \%  &Fixed Data \% &Hex Data \% \\ \midrule 
+Base Feats &'vehicle\_local\_position \textbar x', \\
+(From Paper) &'vehicle\_local\_position \textbar y', \\
+&'vehicle\_local\_position \textbar y', \\
+&'vehicle\_local\_position \textbar z', \\ 
+&'vehicle\_attitude\_setpoint \textbar roll\_body', \\
+&'vehicle\_attitude\_setpoint \textbar pitch\_body', \\
+&'vehicle\_attitude\_setpoint \textbar yaw\_body' &26572 &1320 &1303 &91.02 &4.52 &4.46 \\
+\hline
+Additional Feats &Base Feats + \\
+(From Paper) &‘manual\_control\_setpoint \textbar z’, \\
+&‘vehicle\_gps\_position \textbar alt’, \\
+&‘battery\_status \textbar temperature’ &12880 &420 &340 &94.43 &3.08 &2.49 \\
+\hline
+Feat subset 0 &Base Feats + \\
+&'vehicle\_gps\_position \textbar epv', \\
+&'vehicle\_local\_position \textbar dist\_bottom', \\
+&'manual\_control\_setpoint \textbar return\_switch', \\
+&'manual\_control\_setpoint \textbar rattitude\_switch', \\
+&'vehicle\_local\_position \textbar xy\_reset\_counter', &20670 &754 &709 &93.39 &3.41 &3.2 \\
+\hline
+Feat subset 1 &Base Feats + \\
+&'vehicle\_local\_position \textbar az', \\
+&'vehicle\_gps\_position \textbar hdop', \\
+&'vehicle\_local\_position \textbar ax', \\
+&'vehicle\_gps\_position \textbar eph', \\
+&'vehicle\_gps\_position \textbar vdop' &23516 &1005 &952 &92.32 &3.95 &3.74 \\
+\hline
+Feat subset 2 &Base Feats + \\
+&'manual\_control\_setpoint \textbar stab\_switch',\\
+&'vehicle\_local\_position \textbar vxy\_max', \\
+&'home\_position \textbar valid\_alt', \\
+&'vehicle\_gps\_position \textbar lon', \\
+&'home\_position \textbar lon' &14573 &1488 &415 &88.45 &9.03 &2.52 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+
+
+
+
+\end{threeparttable}
+
+\caption{Class Distributions from Feature Selection Experiment:
+The features tested during the feature selection process along with the number of instances per class for each subset. A base set of features are used and added on to each selected subset and compared against the features mentioned in \cite{thresholding}. The distribution of classes remain relatively the same; however, the number of majority instances increases greatly.}
+
+
+\label{tab:ClassDistributionFeature}
+
+\end{table*}

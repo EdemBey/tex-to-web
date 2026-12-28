@@ -1,0 +1,37 @@
+\begin{table*}[!htp]\centering
+\begin{threeparttable}[!htb]\centering
+\scriptsize
+\begin{tabular}{lrrrrrrrrrrrrr}\toprule
+& & &\multicolumn{3}{c}{Quadrotor} &\multicolumn{3}{c}{Fixed-Wing} &\multicolumn{3}{c}{Hexarotor} & \\\midrule
+&Trial Ref.\ Number &Parameter &Precision &Recall &F-Score &Precision &Recall &F-Score &Precision &Recall &F-Score &Macro F-Score \\
+\arrayrulecolor{gray}\hline
+&& Num.\ of Intervals & & & & & & & & & & \\ 
+\hline
+Average Sampling &1 &50 &\ul{\textbf{97.42}} &\ul{\textbf{98.92}} &\ul{\textbf{98.16}} &\ul{\textbf{80.51}} &\ul{\textbf{67.46}} &\ul{\textbf{73.15}} &\ul{\textbf{57.08}} &\ul{\textbf{34.03}} &\ul{\textbf{42.15}} &\ul{\textbf{71.15}} \\
+&2 &200 &97.2 &99.36 &98.26 &85.79 &69.17 &76.34 &62.35 &24.5 &34.61 &69.74 \\
+&3 &500 &96.9 &99.46 &98.17 &85.59 &12.96 &21.32 &63.46 &12.96 &21,32 &65.83 \\
+\hline
+& &Num.\ of Intervals, Win.\ Size (sec)  & & & & & & & & & &  \\
+\hline
+Fixed Window &4 &50, 2 &96.05 &99.02 &97.51 &67.52 &51.43 &57.91 &52.33 &5.49 &9.69 &55.03 \\
+Average Sampling &5 &50, 5 &96.16 &99.22 &97.66 &73.37 &54.33 &62.15 &47.33 &4.61 &8.13 &55.98 \\
+&6 &50, 10 &\textbf{96.18} &\textbf{99.33} &\textbf{97.73} &\textbf{78.48} &\textbf{57.25} &\textbf{65.82} &\textbf{50} &\textbf{4.02} &\textbf{7.18} &\textbf{56.91} \\
+&7 &200, 2 &95.87 &99.2 &97.51 &68.77 &45.56 &54.36 &46.71 &4.62 &8.21 &53.36 \\
+&8 &200, 5 &95.96 &99.32 &97.61 &72.9 &47.76 &57.57 &48.52 &5.49 &9.71 &54.96 \\
+&9 &200, 10 &96 &99.21 &97.58 &71.88 &52.38 &60.2 &23.5 &2.58 &4.63 &54.13 \\
+&10 &500, 2 &95.77 &99.25 &97.48 &68.65 &42.71 &52.41 &45.24 &3.45 &6.15 &52.01 \\
+&11 &500, 5 &95.89 &99.36 &97.59 &72.17 &48.76 &57.85 &43.44 &2.01 &3.81 &53.09 \\
+&12 &500, 10 &95.84 &99.38 &97.58 &72.27 &4706 &56.84 &25 &1.14 &2.14 &52.18 \\
+\bottomrule
+\end{tabular}
+    % \begin{tablenotes}
+    %     \item \textbf{Bold}- Highest Macro F-Score for Approach;    \ul{Underline}- Highest Macro F-Score for Experiment
+    % \end{tablenotes}
+
+\smallskip
+\caption{The results after applying different timestamp sampling techniques. \textbf{Bolds} represent the highest macro f-score for each approach and \ul{underlines} represent the highest macro f-score for each experiment. Average sampling gives the best overall performance as shown by the macro f-score. Even though the results between using 50 and 200 intervals for average sampling is not much different, we see that performance begins to decline as we increase the number of intervals.}
+\label{tab:TimestampSampling}
+\end{threeparttable}
+
+\end{table*}
+

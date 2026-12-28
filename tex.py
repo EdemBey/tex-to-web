@@ -26,6 +26,14 @@ MATH = re.compile(
     re.S)
 
 
+# natbib сам решает, номера у него или автор-год: из-за класса журнала, чужих пакетов, порядка настроек
+CITE_PROBE = r"\AtEndDocument{\expandafter\ifx\csname ifNAT@numbers\endcsname\iftrue\typeout{WEB-NUMBERS.}\fi}"
+
+
+def numeric_citations(main):
+    return "WEB-NUMBERS." in main.with_suffix(".log").read_text(encoding="utf-8", errors="replace")
+
+
 def available():
     return shutil.which("pdflatex", path=PATH) is not None
 
@@ -113,6 +121,8 @@ def draw(sources, main):
             text = re.sub(r"\\begin\{enumerate\}(?:(?!\\(?:begin|end)\{enumerate\}).)*?\\hypertarget\{ref-.*?\\end\{enumerate\}",
                           "", text, flags=re.S)
             path.write_text(text, encoding="utf-8")
+        if (aux := main.with_suffix(".aux")).exists():  # без него ссылки внутри рисунков и таблиц были бы (?)
+            shutil.copyfile(aux, pdf.with_suffix(".aux"))
         pdf.unlink(missing_ok=True)  # иначе после сбоя прочитали бы рисунки первого вызова
         run(engine(main, "web-drawings"), main.parent)
 

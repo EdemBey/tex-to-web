@@ -2,6 +2,7 @@
 import codecs
 import html
 import itertools
+import json
 import re
 import shutil
 import subprocess
@@ -29,7 +30,7 @@ CITE = re.compile(r"\\([Cc]ite(?:p|t|alp|alt|author|year|yearpar)?|[Pp]arencite|
 # оформление: если pandoc его пропустил, текст статьи не пострадал
 LAYOUT = set(
     "vspace hspace setlength addtolength setcounter addtocounter color pagestyle thispagestyle fontsize selectfont "
-    "bibliographystyle bibliography nocite tikzset pgfplotsset usetikzlibrary hypersetup captionsetup graphicspath "
+    "bibliographystyle bibliography nocite setcitestyle bibpunct biboptions tikzset pgfplotsset usetikzlibrary hypersetup captionsetup graphicspath "
     "specialrule cmidrule cline definecolor newcolumntype hyphenation geometry linespread vskip hskip rule phantom "
     "markboth markright enlargethispage algrenewcommand algnewcommand theoremstyle sisetup lstset begin end "
     "addcontentsline titleformat titlespacing renewcommand newcommand providecommand numberwithin urlstyle "
@@ -101,6 +102,54 @@ def find_main(sources):
     if not mains:
         raise BadProject("В папке нет .tex файла с \\documentclass")
     return min(mains, key=lambda p: (p.name != "main.tex", len(p.parts), p.name))
+
+
+def author_year(everything, folder):
+    """Просит ли документ ссылки вида (Knuth, 1984) и годится ли для них .bib: из .bbl автора и год надёжно не достать."""
+    text = re.sub(r"(?<!\\)%.*", "", everything)
+    options = ",".join(re.findall(r"\\usepackage\s*\[([^\]]*)\]\s*\{natbib\}", text)
+                       + re.findall(r"\\(?:setcitestyle|biboptions)\s*\{((?:[^{}]|\{[^{}]*\})*)\}", text))
+    modes = re.findall(r"\b(numbers|super|authoryear)\b", options)
+    biblatex = re.search(r"\\usepackage\s*\[([^\]]*)\]\s*\{biblatex\}", text)
+    style = dict(re.findall(r"\b(citestyle|style)\s*=\s*\{?([\w-]+)", biblatex[1] if biblatex else ""))
+    if modes and modes[-1] != "authoryear":  # действует последняя настройка
+        return False
+    if not (modes or re.search(r"\\bibliographystyle\s*\{apa", text)
+            or style.get("citestyle", style.get("style", "")).startswith(("apa", "authoryear"))):
+        return False
+    names = re.findall(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", text)
+    files = [name.strip().removesuffix(".bib") + ".bib" for group in names for name in group.split(",")]
+    if not files or not all((folder / file).is_file() for file in files):
+        return False
+    # pandoc строже BibTeX: из-за одной кривой записи упала бы вся статья, а ключ в другом регистре он не найдёт
+    parsed = subprocess.run([pypandoc.get_pandoc_path(), "--from=biblatex", "--to=csljson", *files],
+                            cwd=folder, capture_output=True, encoding="utf-8")
+    return not parsed.returncode and cited_keys(text) <= {entry["id"] for entry in json.loads(parsed.stdout)}
+
+
+def cited_keys(text):
+    return {key.strip() for m in CITE.finditer(re.sub(r"(?<!\\)%.*", "", text)) for key in m[4].split(",")
+            if "#" not in key}  # #1 это аргумент макроса
+
+
+def mark_author_year(text, natbib, heading):
+    """Команды natbib, которые pandoc понимает не так, как LaTeX. Лишнее после меток уберёт clean_author_year."""
+    text = text.replace("\\Cite", "\\cite").replace("\\citealt", "\\citealp")
+    if natbib:
+        text = re.sub(r"\\cite(\*?)\s*\{", r"\\citet\1{", text)
+    text = re.sub(r"\\(citet|textcite|citeauthor)(\*?)\s*\{([^{}]*,[^{}]*)\}", lambda m: "; ".join(
+        f"\\{m[1]}{m[2]}{{{key.strip()}}}" for key in m[3].split(",")), text)
+    text = re.sub(r"(?=\\cite(?:year|alp)\*?\s*[\[{])", "\ue002", text)
+    text = re.sub(r"(?=\\citeauthor\b)", "\ue003", text)
+    # список литературы там же, где в PDF, а не после приложений
+    return re.sub(r"(?m)^([^%\n]*)(\\bibliography\s*\{|\\printbibliography\b)", lambda m: (
+        f"{m[1]}\n\n\\section*{{{heading}}}\n\n\\hypertarget{{refs}}{{}}\n\n{m[2]}"), text, count=1)
+
+
+def clean_author_year(article):
+    article = re.sub(r'\ue002(<span class="citation"[^>]*>)\((.*?)\)</span>', r"\1\2</span>", article)
+    article = re.sub(r'\ue003(<span class="citation"[^>]*>[^<]*?) \(<a [^>]*>[^<]*</a>\)</span>', r"\1</span>", article)
+    return re.sub("[\ue002\ue003]", "", article)
 
 
 def number_references(sources, main, heading):
@@ -314,6 +363,8 @@ def convert(source, out, date):
         pdf = None
         if tex.available():
             for path, text in sources.items():
+                if path == main:
+                    text = tex.CITE_PROBE + text
                 path.write_text(text, encoding="utf-8")
             pdf, errors = tex.compile_pdf(main)
             if pdf:
@@ -342,7 +393,9 @@ def convert(source, out, date):
         if failed := tex.draw(sources, main):
             warnings.append(f"Не нарисовано рисунков TikZ и алгоритмов: {failed}")
         tex.expand(sources, main)
-        numbered = number_references(sources, main, references)
+        apa = author_year(everything, main.parent) and not (pdf and tex.numeric_citations(main))
+        natbib = re.search(r"\\usepackage[^{}]*\{[^}]*\bnatbib\b", everything) or pdf and any(path.name == "natbib.sty" for path in used)
+        numbered = not apa and number_references(sources, main, references)
 
         command = [
             pypandoc.get_pandoc_path(), main.name, "--from=latex", "--to=html", "--mathjax", "--wrap=none", "--verbose",
@@ -350,7 +403,7 @@ def convert(source, out, date):
             "-V", f"added={date}", "-M", f"lang={lang}", *(["-V", "pdf=1"] if pdf else []),
         ]
         if not numbered:
-            command += ["--citeproc", f"--csl={ROOT / 'ieee.csl'}", "-M", "link-citations=true",
+            command += ["--citeproc", f"--csl={ROOT / ('apa.csl' if apa else 'ieee.csl')}", "-M", "link-citations=true",
                         "-M", f"reference-section-title={references}"]
 
         for path, text in sources.items():
@@ -361,7 +414,12 @@ def convert(source, out, date):
         def pandoc():
             count = itertools.count()
             for path, text in sources.items():
-                path.write_text(mark_captions(mark_pages(plain_columns(text, everything)), count), encoding="utf-8")
+                text = mark_captions(mark_pages(plain_columns(text, everything)), count)
+                if apa:
+                    text = mark_author_year(text, natbib, references)
+                    if path == main:  # ссылки изнутри таблиц и алгоритмов, которые стали картинками
+                        text = text.replace("\\end{document}", f"\\nocite{{{','.join(sorted(cited_keys(everything)))}}}\n\\end{{document}}")
+                path.write_text(text, encoding="utf-8")
             return subprocess.run(command, cwd=main.parent, capture_output=True, encoding="utf-8")
         done = pandoc()
         if not done.returncode and draw_lost_tables(sources, main, numbers, done.stdout, warnings):
@@ -395,6 +453,7 @@ def convert(source, out, date):
         body = number_captions(number_headings(body, numbers), numbers, words, warnings)
         article = re.sub(r'<(?:img|embed)\b([^>]*?)\bsrc="([^"]*)"([^>]*)>', image, head + body)
 
+    article = clean_author_year(article)
     # метка всей группы subequations стоит перед окружением, MathJax её не знает: превращаем в якорь
     article = re.sub(rf'(<span class="math display")>\\\[\\label\{{([^}}]*)\}}\s*(?=\\begin\{{{NUMBERED}\}})', r'\1 id="\2">\[', article)
     # окружение само включает выключную формулу, внутри \[ \] MathJax считает его ошибкой

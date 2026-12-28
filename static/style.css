@@ -46,6 +46,7 @@ code { font: .85em/1.5 ui-monospace, Consolas, monospace; }
 blockquote { margin-inline: 1rem; color: var(--ash); }
 hr { border: 0; border-top: 1px solid var(--line); }
 .csl-entry { display: flex; gap: .75rem; margin-bottom: .6rem; }
+.hanging-indent .csl-entry { display: block; padding-left: 2em; text-indent: -2em; }
 .center { text-align: center; }
 .footnotes { margin-top: 3rem; }
 

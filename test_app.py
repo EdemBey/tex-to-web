@@ -138,8 +138,42 @@ class Test(unittest.TestCase):
                 ("%\\usepackage[authoryear]{natbib}", r"\bibliographystyle{plain}\bibliography{refs}"),
                 (r"\usepackage[style=ieee]{biblatex}\addbibresource{refs.bib}", r"\printbibliography"),
                 (r"\usepackage[authoryear]{natbib}", MANUAL),
+                (r"\usepackage[super]{natbib}", r"\bibliographystyle{apalike}\bibliography{refs}"),
+                (r"\usepackage[authoryear]{natbib}\setcitestyle{numbers,square}", r"\bibliography{refs}"),
+                (r"\usepackage[authoryear]{natbib}", MANUAL + r"\bibliography{missing}"),
             )):
                 self.assertRegex(cited(f"numeric{i}", preamble, bib), r"работа\s\[1\]")
+
+    def test_author_year_commands(self):
+        text, _ = self.build({
+            "main.tex": r"""\documentclass{article}\usepackage[numbers]{natbib}\setcitestyle{authoryear}\title{T}
+\begin{document}\maketitle A \citeauthor{a} (\citeyear{a}), B \cite{a}, C (e.g. \citealp{a}), D \citet{a,b}, E \Citet{b}, F \citep{a}.
+\bibliography{refs}\appendix\section{Extra}\end{document}""",
+            "refs.bib": "@book{a, title={X}, author={Ash, A}, year=2020}\n@book{b, title={Y}, author={Bay, B}, year=2021}",
+        }, latex=False)
+        plain = re.sub(r"<[^>]+>", "", text)
+        self.assertIn("A Ash (2020), B Ash (2020), C (e.g. Ash, 2020), D Ash (2020); Bay (2021), E Bay (2021), F (Ash, 2020).", plain)
+        self.assertLess(text.index('id="ref-a"'), text.index("Extra"))
+        self.assertEqual(plain.count("References"), 1)
+        self.assertNotRegex(text, "[\ue000-\ue003]")
+
+    @unittest.skipUnless(tex.available(), "нужен LaTeX")
+    def test_author_year_follows_latex(self):
+        main = r"""\documentclass{article}\usepackage{my,tabularx}\newcolumntype{L}{>{\raggedright\arraybackslash}X}\title{T}
+\newcommand{\see}[1]{(see \citealp{#1})} % \begin{document}
+\begin{document}\maketitle See \citep{a}, \cite{a}, \see{a}.
+\begin{table}\caption{Lost}\label{t}\begin{tabularx}{5cm}{L}\citep{b}\end{tabularx}\end{table}
+\bibliographystyle{apalike}\bibliography{refs}\end{document}"""
+        bib = "@book{a, title={X}, author={Ash, A}, year=2020}\n@book{b, title={Y}, author={Bay, B}, year=2021}\n"
+        files = {"main.tex": main, "refs.bib": bib, "my.sty": r"\RequirePackage[authoryear]{natbib}"}
+        text, _ = self.build(files, latex=True)
+        self.assertIn(">Ash, 2020</a>)", text)
+        self.assertIn(", Ash (2020), (see Ash, 2020).", re.sub(r"<[^>]+>", "", text))
+        self.assertIn('id="ref-b"', text)  # процитирован только внутри таблицы, ставшей картинкой
+        text, _ = self.build({**files, "my.sty": r"\RequirePackage[numbers]{natbib}"}, latex=True)
+        self.assertIn('[<a href="#ref-a">1</a>]', text)
+        text, _ = self.build({**files, "refs.bib": bib + "@article(c, title={BibTeX это понимает, pandoc нет})"}, latex=True)
+        self.assertIn('[<a href="#ref-a">1</a>]', text)
 
     def test_rebuilds_only_changes_and_dates_by_first_commit(self):
         def git(*command, day):

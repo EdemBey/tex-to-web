@@ -39,7 +39,7 @@ INTRO = r"""\section{Введение}\label{sec:intro}
 \begin{align*} a &= b \end{align*}
 \begin{table*}\begin{tabular}{x{20}|c}\multicolumn{2}{c}{\(\left[\begin{array}{c}1\\2\end{array}\right]\)}\\ 1&2\end{tabular}\caption{Матрица}\label{tab:m}\end{table*}
 \begin{proof} Очевидно. \end{proof}
-\setcounter{figure}{6}\begin{figure}\includegraphics[width=0.5\textwidth]{plot}\caption{График}\label{fig:p}\end{figure}
+\setcounter{figure}{6}\begin{figure}\includegraphics[width=0.5\textwidth]{Plot}\caption{График}\label{fig:p}\end{figure}
 \includegraphics{figure.eps}
 \includegraphics{missing}
 См. \ie, и \ie.

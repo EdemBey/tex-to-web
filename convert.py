@@ -242,10 +242,11 @@ def place_image(src, project, folders, out):
     """Копирует картинку в папку статьи и возвращает её имя. Ищет как LaTeX: рядом с main.tex, потом в \\graphicspath."""
     wanted = re.sub(r"\.e?ps$", "", src)
     exact = [(folder / f"{wanted}{ext}").resolve() for folder in folders for ext in IMAGE_EXTS]
-    # \\import и подобное меняют текущую папку, тогда ищем по концу пути, ближние к корню первыми
+    # \\import и подобное меняют текущую папку, тогда ищем по концу пути, ближние к корню первыми.
+    # Регистр не важен: TeX Live тоже находит Plot.pdf по имени plot.pdf
     tail = "/".join(part for part in wanted.split("/") if part not in ("", ".", ".."))
     files = sorted((p for p in project.rglob("*") if p.is_file()), key=lambda p: (len(p.parts), p))
-    similar = [p for ext in IMAGE_EXTS for p in files if f"/{p.relative_to(project).as_posix()}".endswith(f"/{tail}{ext}")]
+    similar = [p for ext in IMAGE_EXTS for p in files if f"/{p.relative_to(project).as_posix()}".lower().endswith(f"/{tail}{ext}".lower())]
     for path in [*exact, *similar]:
         if path.is_file() and path.is_relative_to(project):
             flat = path.relative_to(project).as_posix().replace("/", "-")

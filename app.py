@@ -28,7 +28,7 @@ PORT = 8000
 ARTICLES = ROOT / "articles"
 SITE = ROOT / "site"
 CODE = [ROOT / name for name in ("convert.py", "tex.py", "numbering.py", "article.html", "ieee.csl", "apa.csl",
-                             ".github/workflows/site.yml")]  # в workflow список пакетов LaTeX
+                             "requirements.txt", ".github/workflows/site.yml")]  # в workflow список пакетов LaTeX
 
 
 def published(folder):
@@ -63,12 +63,13 @@ def build():
     for old in SITE.iterdir():
         if old.is_dir() and old.name not in {"_static", *(slug for _, slug, _ in found)}:
             shutil.rmtree(old)
-    items, failed = [], []
+    items, failed, fresh, cached = [], [], [], []
     for date, slug, folder in found:
         out = SITE / slug
         stamp, inputs = out / "build.json", fingerprint(folder, date)
         done = json.loads(stamp.read_text(encoding="utf-8")) if stamp.exists() else {}
-        if done.get("inputs") != inputs:
+        changed = done.get("inputs") != inputs
+        if changed:
             print(f"Собираю {slug}", flush=True)
             shutil.rmtree(out, ignore_errors=True)
             try:
@@ -79,10 +80,12 @@ def build():
                 failed.append(slug)
                 continue
             stamp.write_text(json.dumps(done, ensure_ascii=False), encoding="utf-8")
-        for warning in done["warnings"]:
-            report("warning", slug, warning)
+        (fresh if changed else cached).extend((slug, warning) for warning in done["warnings"])
         title = read_title((out / "index.html").read_text(encoding="utf-8"))
         items.append(f'<li><time datetime="{date}">{date}</time><a href="{quote(slug)}/">{title}</a></li>')
+    # GitHub показывает только первые 10 пометок шага, поэтому новые статьи раньше старых
+    for slug, warning in fresh + cached:
+        report("warning", slug, warning)
     name = html.escape(SITE_NAME)
     body = f'<main>\n<h1>{name}</h1>\n<ul class="articles">\n' + "\n".join(items) + "\n</ul>\n</main>"
     (SITE / "index.html").write_text(page(name, body, "ru", ""), encoding="utf-8")

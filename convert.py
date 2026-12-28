@@ -1,5 +1,7 @@
 """Папка с проектом LaTeX → папка с веб-страницей."""
+import codecs
 import html
+import itertools
 import re
 import shutil
 import subprocess
@@ -11,7 +13,7 @@ import pymupdf
 import pypandoc
 
 import tex
-from numbering import WORDS, Numbers, link_references, number_captions, number_headings
+from numbering import WORDS, Numbers, link_references, mark_captions, number_captions, number_headings
 
 SITE_NAME = "Blog"
 
@@ -67,12 +69,29 @@ def page(title, body, lang, root, physics=False, tags="ams"):
 """
 
 
-def read_tex(path):
+def declared_encoding(paths):
+    """Кодировка из inputenc для файлов не в UTF-8, без неё cp1251."""
+    for path in paths:
+        if found := re.search(rb"(?m)^[^%\n]*\\usepackage\[([^\]]*)\]\{inputenc\}", path.read_bytes()):
+            name = found[1].decode("ascii", "replace").strip()
+            name = {"ansinew": "cp1252", "applemac": "mac-roman"}.get(name, name)
+            try:
+                if codecs.lookup(name).name != "utf-8":
+                    return name
+            except LookupError:
+                pass
+    return "cp1251"
+
+
+def read_tex(path, encoding="cp1251"):
     data = path.read_bytes().replace(b"\r\n", b"\n")  # иначе при записи на Windows переносы удвоятся
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = data.decode("cp1251", errors="replace")
+
+    def decode(line):  # построчно: одна чужая строка в .bib не должна испортить остальные
+        try:
+            return line.decode("utf-8")
+        except UnicodeDecodeError:
+            return line.decode(encoding, errors="replace")
+    text = "\n".join(map(decode, data.removeprefix(codecs.BOM_UTF8).split(b"\n")))
     # дальше все файлы в UTF-8, и LaTeX должен это знать
     return re.sub(r"(\\usepackage\[)[^\]]*(\]\{inputenc\})", r"\1utf8\2", text)
 
@@ -125,7 +144,8 @@ def number_references(sources, main, heading):
                 names[key], years[key] = author[1], author[2]
             return f"\\item \\hypertarget{{ref-{key}}}{{}}"
         items = re.sub(r"\\bibitem\s*(?:\[(.*?)\])?\s*\{([^}]*)\}", item, match[1], flags=re.S)
-        items = re.sub(r"\\newblock\b", " ", items)  # pandoc съедает его вместе со следующей группой
+        items = re.sub(r"(?<!command\{)\\newblock\b", " ", items)  # pandoc съедает его вместе со следующей группой
+        items = re.sub(r"(?<!command\{)\\BIBentry(?:ALT|STD)interwordspacing\b", "", items)  # IEEE: от них остаётся =plus 4minus
         return f"\\section*{{{heading}}}\n\\begin{{enumerate}}{items}\\end{{enumerate}}"
     for path, text in sources.items():
         sources[path] = re.sub(r"\\begin\{thebibliography\}\s*\{[^}]*\}(.*?)\\end\{thebibliography\}",
@@ -149,12 +169,12 @@ def number_references(sources, main, heading):
 
 def closing_brace(text, start):
     """Позиция сразу после скобки, закрывающей группу, содержимое которой начинается в start."""
-    depth, end = 1, start
-    while depth and end < len(text):
-        if text[end] in "{}" and text[end - 1] != "\\":
-            depth += 1 if text[end] == "{" else -1
-        end += 1
-    return end
+    depth = 1
+    for m in re.compile(r"\\.|[{}]", re.S).finditer(text, start):  # \\} это перенос строки и скобка, а \} нет
+        depth += {"{": 1, "}": -1}.get(m[0], 0)
+        if not depth:
+            return m.end()
+    return len(text)
 
 
 def drop_comments(text, everything):
@@ -214,7 +234,7 @@ def split_floats(text):
     return re.sub(r"\\begin\{(table|figure)\}(.*?)\\end\{\1\}", split, text, flags=re.S)
 
 
-def draw_lost_tables(sources, main, numbers, page_html):
+def draw_lost_tables(sources, main, numbers, page_html, warnings):
     """Таблицы с \\label, которые pandoc выбросил, рисует LaTeX. Возвращает, изменилось ли что-то."""
     lost = 0
 
@@ -224,13 +244,15 @@ def draw_lost_tables(sources, main, numbers, page_html):
         if not labels or any(f'id="{html.escape(label)}"' in page_html or label not in numbers.labels for label in labels):
             return m[0]
         lost += 1
+        if "{web-drawing-" in m[0]:
+            warnings.append(f"Таблица {labels[0]}: рисунки внутри неё не видны, сверьте с PDF")
         # одна ячейка вокруг картинки, чтобы pandoc сохранил подпись
         return re.sub(r"\\begin\{(tabular[*x]?)\}.*\\end\{\1\}", lambda t: (
             f"\\begin{{tabular}}{{c}}\\begin{{webdraw}}{t[0]}\\end{{webdraw}}\\end{{tabular}}"), m[0], flags=re.S)
     for path, text in sources.items():
         sources[path] = re.sub(r"\\begin\{table\}.*?\\end\{table\}", wrap, text, flags=re.S)
-    if lost:
-        tex.draw(sources, main)
+    if lost and (failed := tex.draw(sources, main)):
+        warnings.append(f"Не нарисовано таблиц: {failed}")
     return lost > 0
 
 
@@ -253,8 +275,14 @@ def unwrap_boxes(text):
     return text
 
 
+def mark_pages(text):
+    """\\includegraphics[page=2]{a.pdf} → {a.pdf.page2}: pandoc теряет номер страницы, а place_image его поймёт."""
+    return re.sub(r"(\\includegraphics\*?\s*\[[^\]]*\bpage\s*=\s*(\d+)[^\]]*\]\s*\{)([^{}]*)\}", r"\1\3.page\2}", text)
+
+
 def place_image(src, project, folders, out):
     """Копирует картинку в папку статьи и возвращает её имя. Ищет как LaTeX: рядом с main.tex, потом в \\graphicspath."""
+    src, _, page_number = src.rpartition(".page") if re.search(r"\.page\d+$", src) else (src, "", "1")
     wanted = re.sub(r"\.e?ps$", "", src)
     exact = [(folder / f"{wanted}{ext}").resolve() for folder in folders for ext in IMAGE_EXTS]
     # \\import и подобное меняют текущую папку, тогда ищем по концу пути, ближние к корню первыми.
@@ -264,14 +292,18 @@ def place_image(src, project, folders, out):
     similar = [p for ext in IMAGE_EXTS for p in files if f"/{p.relative_to(project).as_posix()}".lower().endswith(f"/{tail}{ext}".lower())]
     for path in [*exact, *similar]:
         if path.is_file() and path.is_relative_to(project):
-            flat = path.relative_to(project).as_posix().replace("/", "-")
+            name = path.relative_to(project).as_posix()  # с папками, иначе img/a.png и img-a.png совпадут
+            (out / name).parent.mkdir(parents=True, exist_ok=True)
             if path.suffix.lower() == ".pdf":
+                name += ".svg" if page_number == "1" else f"-{page_number}.svg"
                 with pymupdf.open(path) as pdf:
-                    (out / f"{flat}.svg").write_text(pdf[0].get_svg_image(), encoding="utf-8")
-                return f"{flat}.svg"
+                    if not 1 <= int(page_number) <= len(pdf):
+                        return None
+                    (out / name).write_text(pdf[int(page_number) - 1].get_svg_image(), encoding="utf-8")
+                return name
             if path.suffix.lower() in WEB_IMAGES:
-                shutil.copyfile(path, out / flat)
-                return flat
+                shutil.copyfile(path, out / name)
+                return name
     return None
 
 
@@ -284,16 +316,15 @@ def convert(source, out, date):
         project = Path(tmp).resolve() / "project"
         shutil.copytree(source, project, ignore=shutil.ignore_patterns(".git"))
 
-        sources = {p: re.sub(r"\\today(?![a-zA-Z])", date, read_tex(p)) for p in project.rglob("*.tex") if p.is_file()}
-        main = find_main(sources)
-        everything = "\n".join(sources.values())
-        babel = re.search(r"\\usepackage\[([^\]]*)\]\{babel\}", sources[main])
-        # последний язык в опциях babel главный
-        russian = (babel and babel[1].split(",")[-1].strip().endswith("russian")
-                   or re.search(r"\\set(main|default)language(\[.*?\])?\{russian\}", sources[main]))
-        lang, references, proof = (("ru", "Список литературы", "Доказательство") if russian
-                                   else ("en", "References", "Proof"))
-        words = WORDS[lang]
+        files = [p for p in project.rglob("*") if p.is_file()]
+        texts = [p for p in files if p.suffix in (".tex", ".tikz", ".pgf")]
+        main = find_main({p: read_tex(p) for p in texts if p.suffix == ".tex"})
+        encoding = declared_encoding([main, *texts])
+        sources = {p: re.sub(r"\\today(?![a-zA-Z])", date, read_tex(p, encoding)) for p in texts}
+
+        for path in files:
+            if path.suffix in (".bib", ".bbl"):
+                path.write_text(read_tex(path, encoding), encoding="utf-8")
 
         pdf = None
         if tex.available():
@@ -301,6 +332,9 @@ def convert(source, out, date):
                 path.write_text(text, encoding="utf-8")
             pdf, errors = tex.compile_pdf(main)
             if pdf:
+                # старые черновики рядом со статьёй сбили бы нумерацию. Без PDF журнал неполон, оставляем всё
+                used = tex.used_files(main)
+                sources = {path: text for path, text in sources.items() if path == main or path in used}
                 shutil.copyfile(pdf, out / "paper.pdf")
                 pdf.unlink()  # иначе найдётся как картинка с тем же именем
             else:
@@ -308,6 +342,17 @@ def convert(source, out, date):
             warnings += [f"LaTeX: {e}" for e in errors]
         else:
             warnings.append("LaTeX не найден: нет PDF, рисунков TikZ и EPS")
+        everything = "\n".join([sources[main], *(text for path, text in sources.items() if path != main)])
+        # без PDF в sources остались и черновики, язык берём только из файлов, которые main подключает
+        settings = everything if pdf else "\n".join(text for path, text in sources.items() if path == main or re.search(
+            rf"\\(?:input|include|subfile)\b[^}}]*\b{re.escape(path.stem)}(?:\.tex)?\s*\}}", sources[main]))
+        babel = re.search(r"(?m)^[^%\n]*\\usepackage\[([^\]]*)\]\{babel\}", settings)
+        # последний язык в опциях babel главный
+        russian = (babel and babel[1].split(",")[-1].strip().endswith("russian")
+                   or re.search(r"(?m)^[^%\n]*\\set(main|default)language(\[.*?\])?\{russian\}", settings))
+        lang, references, proof = (("ru", "Список литературы", "Доказательство") if russian
+                                   else ("en", "References", "Proof"))
+        words = WORDS[lang]
         numbers = Numbers(main.with_suffix(".aux"))
         if failed := tex.draw(sources, main):
             warnings.append(f"Не нарисовано рисунков TikZ и алгоритмов: {failed}")
@@ -330,11 +375,12 @@ def convert(source, out, date):
             sources[path] = split_floats(unwrap_boxes(text))
 
         def pandoc():
+            count = itertools.count()
             for path, text in sources.items():
-                path.write_text(plain_columns(text, everything), encoding="utf-8")
+                path.write_text(mark_captions(mark_pages(plain_columns(text, everything)), count), encoding="utf-8")
             return subprocess.run(command, cwd=main.parent, capture_output=True, encoding="utf-8")
         done = pandoc()
-        if not done.returncode and draw_lost_tables(sources, main, numbers, done.stdout):
+        if not done.returncode and draw_lost_tables(sources, main, numbers, done.stdout, warnings):
             done = pandoc()
         if done.returncode:
             raise BadProject(f"pandoc не разобрал {main.name}: {done.stderr[done.stderr.rfind('Error'):].strip()[:500]}")
@@ -365,6 +411,8 @@ def convert(source, out, date):
         body = number_captions(number_headings(body, numbers), numbers, words, warnings)
         article = re.sub(r'<(?:img|embed)\b([^>]*?)\bsrc="([^"]*)"([^>]*)>', image, head + body)
 
+    # метка всей группы subequations стоит перед окружением, MathJax её не знает: превращаем в якорь
+    article = re.sub(rf'(<span class="math display")>\\\[\\label\{{([^}}]*)\}}\s*(?=\\begin\{{{NUMBERED}\}})', r'\1 id="\2">\[', article)
     # окружение само включает выключную формулу, внутри \[ \] MathJax считает его ошибкой
     article = re.sub(rf"\\\[(\\begin\{{({NUMBERED})\}}.*?\\end\{{\2\}})\s*\\\]", r"\1", article, flags=re.S)
     # следы number_references: якорь переносим на пункт списка, скобки освобождаем от span
@@ -372,9 +420,11 @@ def convert(source, out, date):
     article = re.sub(r"<span>([\[\]])</span>", r"\1", article)
     article = article.replace("<em>Proof.</em>", f"<em>{proof}.</em>")
 
-    # диаграмма вместо формулы забрала её номер, дальше MathJax сбился бы
-    drawn = bool(re.search(r"\\begin\{equation\}(\s*\\label\{[^}]*\})?\s*\\begin\{tikzcd", everything))
-    article, tagged = link_references(article, numbers, words, drawn)
+    # диаграмма вместо формулы забрала её номер или счётчик сдвинут вручную, дальше MathJax сбился бы
+    shifted = bool(re.search(r"\\begin\{equation\}(\s*\\label\{[^}]*\})?\s*\\begin\{tikzcd"
+                             r"|(?m:^[^%\n]*)\\(set|addto)counter\{equation\}",
+                             everything.split("\\begin{document}", 1)[-1])) and bool(numbers.labels)
+    article, tagged = link_references(article, numbers, words, warnings, shifted)
     if left := sorted(set(re.findall(r"\\(includegraphics|SI|si|qty|num|unit)\b", article))):
         warnings.append("Эти команды внутри формул не отобразятся: " + ", ".join(f"\\{name}" for name in left))
 
@@ -389,4 +439,5 @@ def convert(source, out, date):
 
 
 def read_title(article):
-    return re.search(r"<h1>(.*?)</h1>", article, re.S)[1].strip()
+    title = re.search(r"<h1>(.*?)</h1>", article, re.S)[1]
+    return re.sub(r'<a href="#fn\d+" class="footnote-ref".*?</a>', "", title, flags=re.S).strip()  # сноска \thanks

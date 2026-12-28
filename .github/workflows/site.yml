@@ -28,7 +28,8 @@ jobs:
           key: site-${{ github.run_id }}
           restore-keys: site- # неизменённые статьи берутся из прошлой сборки
       # сами пакеты LaTeX здесь не докачиваются: на «File x.sty not found» добавить нужный texlive-*
-      - run: |
+      - name: LaTeX
+        run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-extra texlive-pictures texlive-science texlive-publishers texlive-xetex \
@@ -36,9 +37,18 @@ jobs:
             texlive-bibtex-extra biber ghostscript preview-latex-style \
             texlive-plain-generic texlive-font-utils texlive-humanities
       - run: pip install --break-system-packages -r requirements.txt
-      - run: env -u GITHUB_ACTIONS python3 -m unittest # без пометок в PR от тестовых статей
-      - run: python3 app.py build
-      - if: github.event_name != 'pull_request'
+      - name: Тесты
+        run: env -u GITHUB_ACTIONS python3 -m unittest # без пометок в PR от тестовых статей
+      - name: Сборка статей
+        run: python3 app.py build
+      - name: Сайт для просмотра до мержа
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-preview
+          path: site
+      - name: Сайт для публикации
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site

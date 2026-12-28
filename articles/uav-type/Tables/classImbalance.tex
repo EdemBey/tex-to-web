@@ -1,0 +1,49 @@
+\begin{table*}[!htp]\centering
+
+\begin{threeparttable}[!htb]\centering
+\scriptsize
+\begin{tabular}{lrrrrrrrrrrrrr}\toprule
+& & &\multicolumn{3}{c}{Quadrotor} &\multicolumn{3}{c}{Fixed-Wing} &\multicolumn{3}{c}{Hexarotor} & \\\midrule
+&Trial Reference Number &Parameter &Precision &Recall &F-Score &Precision &Recall &F-Score &Precision &Recall &F-Score &Macro F-Score \\ 
+  \arrayrulecolor{gray}\hline
+& &Increase \% & & & & & & & & & & \\  
+\hline
+Data &13 &150 &98.23 &94.22 &96.17 &81.06 &59.65 &68.36 &26.05 &70.94 &37.53 &67.36 \\
+Augmentation &14 &200 &\ul{\textbf{98.09}} &\ul{\textbf{94.41}} &\ul{\textbf{96.28}} &\ul{\textbf{84.85}} &\ul{\textbf{66.67}} &\ul{\textbf{74.67}} &\ul{\textbf{25.81}} &\ul{\textbf{70.59}} &\ul{\textbf{37.8}} &\ul{\textbf{69.58}} \\
+&15 &250 &98.08 &94.29 &96.14 &79.57 &57.72 &66.69 &25.09 &68.87 &36.73 &66.52 \\ 
+\hline
+& &Increase \% & & & & & & & & & & \\ 
+\hline
+Random &16 &150 &\textbf{98.21} &\textbf{94.91} &\textbf{96.52} &\textbf{79.82} &\textbf{69.62} &\textbf{73.97} &\textbf{28.27} &\textbf{61.98} &\textbf{37.18} &\textbf{69.22} \\
+Oversampling &17 &200 &98.61 &93.3 &95.88 &78.61 &69.13 &73.24 &24.48 &75.49 &36.84 &68.65 \\
+&18 &250 &98.7 &92.26 &95.37 &77.66 &65.75 &70.86 &21.88 &78.12 &34.1 &66.78 \\
+\hline
+& &Decrease \% & & & & & & & & & & \\ 
+\hline
+Random &19 &25 &\textbf{98.91} &\textbf{91.79} &\textbf{95.21} &\textbf{71.74} &\textbf{72.59} &\textbf{71.53} &\textbf{22.13} &\textbf{78.71} &\textbf{34.39} &\textbf{67.04} \\
+Undersampling &20 &50 &98.68 &92.86 &95.68 &62.93 &71.38 &66.51 &24.65 &72.34 &36.53 &66.24 \\
+&21 &75 &99.06 &91.17 &94.95 &67.07 &75.74 &70.56 &21.85 &81.59 &34.39 &66.63 \\
+\hline
+& &Increase \% & & & & & & & & & & \\ 
+\hline
+SMOTE &22 &150 &\textbf{98.05} &\textbf{95.62} &\textbf{96.81} &\textbf{77.04} &\textbf{69.42} &\textbf{72.67} &\textbf{30.95} &\textbf{53.34} &\textbf{36.39} &\textbf{68.62} \\
+Oversampling &23 &200 &98.74 &92.8 &95.68 &71.08 &73.77 &72.22 &22.9 &72.36 &34.73 &67.54 \\
+&24 &250 &98.81 &92.75 &95.68 &72.37 &71.58 &71.83 &23.88 &77.55 &36.38 &67.96 \\
+\hline
+& &Decrease \% & & & & & & & & & & \\
+\hline
+Cluster Centroid &25 &25 &\textbf{98.49} &\textbf{93.84} &\textbf{96.11} &\textbf{69.94} &\textbf{67.47} &\textbf{68.35} &\textbf{24.71} &\textbf{68.65} &\textbf{36.26} &\textbf{66.9} \\
+Undersampling &26 &50 &98.66 &92.39 &95.41 &64.13 &68.93 &65.84 &23.21 &73.27 &35.03 &65.42 \\
+&27 &75 &98.98 &90.42 &94.49 &57.13 &67.71 &61.69 &21.11 &82.76 &33.51 &63.23 \\
+\bottomrule
+\end{tabular}
+    % \begin{tablenotes}
+    %     \item \textbf{Bold}- Highest Macro F-Score for Approach; \ul{Underline}- Highest Macro F-Score for Experiment
+    % \end{tablenotes}
+
+\smallskip
+\end{threeparttable}
+\caption{The results after addressing the class imbalances using each of the data augmentation and class sampling techniques. \textbf{Bolds} represent the highest macro f-score for each approach and \ul{underlines} represent the highest macro f-score for each experiment. Performance remains consistent across the techniques and configurations, but there are tradeoffs with precision and recall as addressed in table 4. For the oversampling and undersampling, the performance begins to drop as the changes in distribution are more drastic as shown by the fact that the top performer for each technique is the first configuration.}
+\label{tab:classInbalance}
+\end{table*}
+

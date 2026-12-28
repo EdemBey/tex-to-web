@@ -32,7 +32,9 @@ LAYOUT = set(
     "markboth markright enlargethispage algrenewcommand algnewcommand theoremstyle sisetup lstset begin end "
     "addcontentsline titleformat titlespacing renewcommand newcommand providecommand numberwithin urlstyle "
     "AtBeginDocument DeclareMathOperator PassOptionsToPackage definecolorset NewDocumentCommand "
-    "pagenumbering setlist lstdefinestyle providecolor newtheoremstyle crefname Crefname".split())
+    "RequirePackage WarningFilter setcopyright copyrightyear acmYear acmDOI acmISBN acmBooktitle acmConference "
+    "acmPrice acmJournal acmVolume acmNumber acmArticle acmMonth ccsdesc authorrunning titlerunning tabcolsep "
+    "arrayrulecolor sethlcolor newlist def relax pagenumbering setlist lstdefinestyle providecolor newtheoremstyle crefname Crefname".split())
 
 
 class BadProject(Exception):
@@ -66,7 +68,7 @@ def page(title, body, lang, root, physics=False, tags="ams"):
 
 
 def read_tex(path):
-    data = path.read_bytes()
+    data = path.read_bytes().replace(b"\r\n", b"\n")  # иначе при записи на Windows переносы удвоятся
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -89,7 +91,12 @@ def number_references(sources, main, heading):
     # у biblatex и REVTeX в .bbl внутренний формат, не текст
     if "\\bibitem" in bbl and "\\BibitemOpen" not in bbl:
         listing = re.search(r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", bbl, re.S)[0]
-        listing = "\\providecommand{\\natexlab}[1]{#1}\\providecommand{\\bibinfo}[2]{#2}\n" + listing
+        listing = re.sub(r"(?<!\\)%.*\n\s*", "", listing)
+        # ACM: ссылка спрятана в \\tempurl, а ISSN и подобное в самом PDF не печатается
+        listing = re.sub(r"\\urldef\s*\\tempurl\s*(\\url\{[^}]*\})\s*\\show\w+\s*\{\\tempurl\}", r"\1", listing)
+        listing = re.sub(r"\\show(?:ISBN\w*|ISSN|LCCN|CODEN)\s*\{[^{}]*\}", "", listing)
+        listing = ("\\providecommand{\\natexlab}[1]{#1}\\providecommand{\\bibinfo}[2]{#2}\\providecommand{\\bibfield}[2]{#2}"
+                   "\\providecommand{\\showarticletitle}[1]{#1}\n") + listing
         for path, text in sources.items():
             sources[path] = re.sub(r"(?m)^([^%\n]*)\\bibliography\s*\{[^}]*\}", lambda m: m[1] + listing, text)
 
@@ -215,9 +222,13 @@ def draw_lost_tables(sources, main, numbers, page_html):
 def unwrap_boxes(text):
     """\\resizebox{..}{..}{X} → X: pandoc выбрасывает такие блоки вместе с содержимым, а размер на сайте свой."""
     text = text.replace("\\labelcref", "\\ref")
+    # колонтитулы и рубрикатор ACM это не текст статьи
+    group = r"(?:%.*\n|\s)*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}"
+    text = re.sub(rf"\\markboth{group}{group}|\\begin\{{CCSXML\}}[\s\S]*?\\end\{{CCSXML\}}", "", text)
     while m := re.search(r"\\makecell\s*(?:\[[^\]]*\])?\s*\{", text):  # перенос строки внутри ячейки
         end = closing_brace(text, m.end())
         text = text[:m.start()] + re.sub(r"\\\\(\[[^\]]*\])?", " ", text[m.end():end - 1]) + text[end:]
+    text = re.sub(r"\\rule\s*(\[[^\]]*\])?\s*\{[^{}]*\}\s*\{[^{}]*\}", "", text)  # в подписи pandoc на ней падает
     option = r"(?:\s*\[[^\]]*\])*"
     boxes = (rf"\\(?:resizebox\*?\s*\{{[^{{}}]*\}}\s*\{{[^{{}}]*\}}|(?:scalebox|colorbox|raisebox|rotatebox{option})\s*\{{[^{{}}]*\}}{option}"
              rf"|(?:fbox|framebox|makebox|rlap|llap)(?![A-Za-z]){option})\s*\{{")
@@ -231,10 +242,11 @@ def place_image(src, project, folders, out):
     """Копирует картинку в папку статьи и возвращает её имя. Ищет как LaTeX: рядом с main.tex, потом в \\graphicspath."""
     wanted = re.sub(r"\.e?ps$", "", src)
     exact = [(folder / f"{wanted}{ext}").resolve() for folder in folders for ext in IMAGE_EXTS]
-    # \\import и подобное меняют текущую папку, тогда ищем по концу пути, ближние к корню первыми
+    # \\import и подобное меняют текущую папку, тогда ищем по концу пути, ближние к корню первыми.
+    # Регистр не важен: TeX Live тоже находит Plot.pdf по имени plot.pdf
     tail = "/".join(part for part in wanted.split("/") if part not in ("", ".", ".."))
     files = sorted((p for p in project.rglob("*") if p.is_file()), key=lambda p: (len(p.parts), p))
-    similar = [p for ext in IMAGE_EXTS for p in files if f"/{p.relative_to(project).as_posix()}".endswith(f"/{tail}{ext}")]
+    similar = [p for ext in IMAGE_EXTS for p in files if f"/{p.relative_to(project).as_posix()}".lower().endswith(f"/{tail}{ext}".lower())]
     for path in [*exact, *similar]:
         if path.is_file() and path.is_relative_to(project):
             flat = path.relative_to(project).as_posix().replace("/", "-")
@@ -309,7 +321,7 @@ def convert(source, out, date):
         if not done.returncode and draw_lost_tables(sources, main, numbers, done.stdout):
             done = pandoc()
         if done.returncode:
-            raise BadProject(f"pandoc не разобрал {main.name}: {done.stderr.strip()[-500:]}")
+            raise BadProject(f"pandoc не разобрал {main.name}: {done.stderr[done.stderr.rfind('Error'):].strip()[:500]}")
         warnings += [line.removeprefix("[WARNING] ") for line in done.stderr.splitlines()
                      if line.startswith("[WARNING]")]
 

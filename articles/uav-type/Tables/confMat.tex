@@ -1,0 +1,28 @@
+\newcommand\items{3}   %Number of classes
+\begin{table}[!htp]\centering
+% \caption{Confusion Matrix for Trial 1}
+\begin{threeparttable}[!htb]\centering
+% \scriptsize
+
+\noindent\begin{tabular}{cc*{\items}{|c}|}
+\multicolumn{1}{c}{} &\multicolumn{1}{c}{} &\multicolumn{\items}{c}{Predicted Class} \\
+\multicolumn{1}{c}{} & 
+\multicolumn{1}{c}{} & 
+\multicolumn{1}{c}{Quadrotor} & 
+\multicolumn{1}{c}{Fixed-Wing} & 
+\multicolumn{1}{c}{Hexarotor} \\ \cmidrule{3-5}
+\multirow{\items}{*}{\rotatebox{90}{True Class}} 
+&Quadrotor  & 12742   & 56  & 83   \\ \cmidrule{3-5}
+&Fixed-Wing  & 124   & 278  & 10   \\ \cmidrule{3-5}
+&Hexarotor  & 214   & 15   & 118   \\ \cmidrule{3-5}
+\end{tabular}
+
+% \smallskip
+
+\end{threeparttable}
+
+\caption{Combined confusion matrix for every fold for trial 1, see \cref{tab:TimestampSampling} for trial reference. The diagonal values indicate the instances that were predicted correctly and the other values were the misclassifications. We can see that a majority of hexarotors were classified as quadrotors and a good portion of fixed-wings were also classified as quadrotors.}
+\label{tab:confMat}
+\end{table}
+
+

@@ -1,0 +1,557 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{42}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[Arthurs et~al\mbox{.}(2018)]%
+        {Arthurs_Drakopoulou_Gandini_2018}
+\bibfield{author}{\bibinfo{person}{Jane Arthurs}, \bibinfo{person}{Sophia
+  Drakopoulou}, {and} \bibinfo{person}{Alessandro Gandini}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Researching YouTube}.
+\newblock \bibinfo{journal}{\emph{Convergence}} \bibinfo{volume}{24},
+  \bibinfo{number}{1} (\bibinfo{date}{Feb.} \bibinfo{year}{2018}),
+  \bibinfo{pages}{3–15}.
+\newblock
+\showISSN{1354-8565}
+\urldef\tempurl%
+\url{https://doi.org/10.1177/1354856517737222}
+\showDOI{\tempurl}
+
+
+\bibitem[Bi and Tang(2020)]%
+        {9211390}
+\bibfield{author}{\bibinfo{person}{Xiang Bi} {and} \bibinfo{person}{Cunchen
+  Tang}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Research on the Motives Affecting the Behavior of
+  Short Video’s Creators}.
+\newblock \bibinfo{journal}{\emph{IEEE Access}}  \bibinfo{volume}{8}
+  (\bibinfo{year}{2020}), \bibinfo{pages}{188415--188428}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/ACCESS.2020.3028392}
+\showDOI{\tempurl}
+
+
+\bibitem[Boeker and Urman(2022)]%
+        {boeker2022empirical}
+\bibfield{author}{\bibinfo{person}{Maximilian Boeker} {and}
+  \bibinfo{person}{Aleksandra Urman}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{An empirical investigation of personalization
+  factors on tiktok}. In \bibinfo{booktitle}{\emph{Proceedings of the ACM Web
+  Conference 2022}}. \bibinfo{pages}{2298--2309}.
+\newblock
+
+
+\bibitem[Borghol et~al\mbox{.}(2011)]%
+        {borghol_characterizing_2011}
+\bibfield{author}{\bibinfo{person}{Youmna Borghol}, \bibinfo{person}{Siddharth
+  Mitra}, \bibinfo{person}{Sebastien Ardon}, \bibinfo{person}{Niklas Carlsson},
+  \bibinfo{person}{Derek Eager}, {and} \bibinfo{person}{Anirban Mahanti}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Characterizing and modelling popularity of
+  user-generated videos}. In \bibinfo{booktitle}{\emph{Performance
+  Evaluation}}.
+\newblock
+
+
+\bibitem[Braun(2023)]%
+        {braun2023journalism}
+\bibfield{author}{\bibinfo{person}{Joshua Braun}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Journalism, Media Research, and Mastodon: Notes on
+  the Future}.
+\newblock \bibinfo{journal}{\emph{Digital Journalism}} (\bibinfo{year}{2023}),
+  \bibinfo{pages}{1--8}.
+\newblock
+
+
+\bibitem[Cha et~al\mbox{.}(2009)]%
+        {cha_analyzing_2009}
+\bibfield{author}{\bibinfo{person}{M. Cha}, \bibinfo{person}{H. Kwak},
+  \bibinfo{person}{P. Rodriguez}, \bibinfo{person}{Y. Ahn}, {and}
+  \bibinfo{person}{S. Moon}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \showarticletitle{Analyzing the {Video} {Popularity}
+  {Characteristics} of {Large}-{Scale} {User} {Generated} {Content} {Systems}}.
+  In \bibinfo{booktitle}{\emph{IEEE/ACM Transactions on Networking}}.
+\newblock
+
+
+\bibitem[Chiossi et~al\mbox{.}(2023)]%
+        {Chiossi_Haliburton_Ou_Butz_Schmidt_2023}
+\bibfield{author}{\bibinfo{person}{Francesco Chiossi}, \bibinfo{person}{Luke
+  Haliburton}, \bibinfo{person}{Changkun Ou}, \bibinfo{person}{Andreas~Martin
+  Butz}, {and} \bibinfo{person}{Albrecht Schmidt}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Short-Form Videos Degrade Our Capacity to Retain
+  Intentions: Effect of Context Switching On Prospective Memory}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 2023 CHI Conference on Human
+  Factors in Computing Systems}} \emph{(\bibinfo{series}{CHI ’23})}.
+  \bibinfo{publisher}{Association for Computing Machinery},
+  \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{1–15}.
+\newblock
+\showISBNx{978-1-4503-9421-5}
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3544548.3580778}
+\showDOI{\tempurl}
+
+
+\bibitem[Dean(2023)]%
+        {tiktokstats}
+\bibfield{author}{\bibinfo{person}{Brian Dean}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{TikTok User Statistics}.
+\newblock \bibinfo{howpublished}{https://backlinko.com/tiktok-users}.
+\newblock
+
+
+\bibitem[Elmas(2023)]%
+        {elmas2023impact}
+\bibfield{author}{\bibinfo{person}{Tugrulcan Elmas}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{The Impact of Data Persistence Bias on Social Media
+  Studies}. In \bibinfo{booktitle}{\emph{Proceedings of the 15th ACM Web
+  Science Conference 2023}}. \bibinfo{pages}{196--207}.
+\newblock
+
+
+\bibitem[Elmas et~al\mbox{.}(2021)]%
+        {elmas2021dataset}
+\bibfield{author}{\bibinfo{person}{Tugrulcan Elmas}, \bibinfo{person}{Rebekah
+  Overdorf}, {and} \bibinfo{person}{Karl Aberer}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{A Dataset of State-Censored Tweets.}. In
+  \bibinfo{booktitle}{\emph{ICWSM}}. \bibinfo{pages}{1009--1015}.
+\newblock
+
+
+\bibitem[Elmas et~al\mbox{.}(2023)]%
+        {elmas2023misleading}
+\bibfield{author}{\bibinfo{person}{Tu{\u{g}}rulcan Elmas},
+  \bibinfo{person}{Rebekah Overdorf}, {and} \bibinfo{person}{Karl Aberer}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Misleading repurposing on twitter}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the International AAAI Conference on
+  Web and Social Media}}, Vol.~\bibinfo{volume}{17}. \bibinfo{pages}{209--220}.
+\newblock
+
+
+\bibitem[Gligori{\'c} et~al\mbox{.}(2018)]%
+        {gligoric2018constraints}
+\bibfield{author}{\bibinfo{person}{Kristina Gligori{\'c}},
+  \bibinfo{person}{Ashton Anderson}, {and} \bibinfo{person}{Robert West}.}
+  \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{How constraints affect content: The case of
+  Twitter’s switch from 140 to 280 characters}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the International AAAI Conference on
+  Web and Social Media}}, Vol.~\bibinfo{volume}{12}.
+\newblock
+
+
+\bibitem[Hale(2021)]%
+        {shortsfund}
+\bibfield{author}{\bibinfo{person}{James Hale}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{title}{YouTube Shorts Launches \$100 Million Fund To Pay
+  Creators Of Top Videos}.
+\newblock
+  \bibinfo{howpublished}{https://www.tubefilter.com/2021/05/11/youtube-shorts-100-million-creator-fund/}.
+\newblock
+
+
+\bibitem[Help(2021)]%
+        {shorts_updates}
+\bibfield{author}{\bibinfo{person}{YouTube Help}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{title}{New Features and Updates for Shorts Viewers \&
+  Creators}.
+\newblock
+  \bibinfo{howpublished}{\url{https://support.google.com/youtube/thread/139221507}}.
+\newblock
+
+
+\bibitem[Hussain et~al\mbox{.}(2018)]%
+        {hussain2018analyzing}
+\bibfield{author}{\bibinfo{person}{Muhammad~Nihal Hussain},
+  \bibinfo{person}{Serpil Tokdemir}, \bibinfo{person}{Nitin Agarwal}, {and}
+  \bibinfo{person}{Samer Al-Khateeb}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Analyzing disinformation and crowd manipulation
+  tactics on YouTube}. In \bibinfo{booktitle}{\emph{2018 IEEE/ACM International
+  Conference on Advances in Social Networks Analysis and Mining (ASONAM)}}.
+  IEEE, \bibinfo{pages}{1092--1095}.
+\newblock
+
+
+\bibitem[Hussein et~al\mbox{.}(2020)]%
+        {hussein_measuring_2020}
+\bibfield{author}{\bibinfo{person}{Eslam Hussein}, \bibinfo{person}{Prerna
+  Juneja}, {and} \bibinfo{person}{Tanushree Mitra}.}
+  \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Measuring {Misinformation} in {Video} {Search}
+  {Platforms}: {An} {Audit} {Study} on {YouTube}}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the ACM on Human-Computer
+  Interaction}}.
+\newblock
+
+
+\bibitem[Klug et~al\mbox{.}(2021)]%
+        {klug2021trick}
+\bibfield{author}{\bibinfo{person}{Daniel Klug}, \bibinfo{person}{Yiluo Qin},
+  \bibinfo{person}{Morgan Evans}, {and} \bibinfo{person}{Geoff Kaufman}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Trick and please. A mixed-method study on user
+  assumptions about the TikTok algorithm}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 13th ACM Web Science Conference
+  2021}}. \bibinfo{pages}{84--92}.
+\newblock
+
+
+\bibitem[Kozyreva et~al\mbox{.}(2023)]%
+        {kozyreva2023resolving}
+\bibfield{author}{\bibinfo{person}{Anastasia Kozyreva},
+  \bibinfo{person}{Stefan~M Herzog}, \bibinfo{person}{Stephan Lewandowsky},
+  \bibinfo{person}{Ralph Hertwig}, \bibinfo{person}{Philipp Lorenz-Spreen},
+  \bibinfo{person}{Mark Leiser}, {and} \bibinfo{person}{Jason Reifler}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Resolving content moderation dilemmas between free
+  speech and harmful misinformation}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of
+  Sciences}} \bibinfo{volume}{120}, \bibinfo{number}{7} (\bibinfo{year}{2023}),
+  \bibinfo{pages}{e2210666120}.
+\newblock
+
+
+\bibitem[Lee et~al\mbox{.}(2022a)]%
+        {lee2022algorithmic}
+\bibfield{author}{\bibinfo{person}{Angela~Y Lee}, \bibinfo{person}{Hannah
+  Mieczkowski}, \bibinfo{person}{Nicole~B Ellison}, {and}
+  \bibinfo{person}{Jeffrey~T Hancock}.} \bibinfo{year}{2022}\natexlab{a}.
+\newblock \showarticletitle{The algorithmic crystal: Conceptualizing the self
+  through algorithmic personalization on TikTok}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the ACM on Human-computer
+  Interaction}} \bibinfo{volume}{6}, \bibinfo{number}{CSCW2}
+  (\bibinfo{year}{2022}), \bibinfo{pages}{1--22}.
+\newblock
+
+
+\bibitem[Lee et~al\mbox{.}(2022b)]%
+        {lee_whose_2022}
+\bibfield{author}{\bibinfo{person}{{JooYoung} Lee}, \bibinfo{person}{Siqi Wu},
+  \bibinfo{person}{Ali~Mert Ertugrul}, \bibinfo{person}{Yu-Ru Lin}, {and}
+  \bibinfo{person}{Lexing Xie}.} \bibinfo{year}{2022}\natexlab{b}.
+\newblock \showarticletitle{Whose Advantage? Measuring Attention Dynamics
+  across {YouTube} and Twitter on Controversial Topics}.
+\newblock   \bibinfo{volume}{16} (\bibinfo{year}{2022}),
+  \bibinfo{pages}{573--583}.
+\newblock
+\showISSN{2334-0770}
+\urldef\tempurl%
+\url{https://doi.org/10.1609/icwsm.v16i1.19316}
+\showDOI{\tempurl}
+
+
+\bibitem[Ling et~al\mbox{.}(2023)]%
+        {ling2023learn}
+\bibfield{author}{\bibinfo{person}{Chen Ling}, \bibinfo{person}{Krishna~P
+  Gummadi}, {and} \bibinfo{person}{Savvas Zannettou}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{" Learn the Facts About COVID-19": Analyzing the
+  Use of Warning Labels on TikTok Videos}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the International AAAI Conference on
+  Web and Social Media}}, Vol.~\bibinfo{volume}{17}. \bibinfo{pages}{554--565}.
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2021)]%
+        {liu2021have}
+\bibfield{author}{\bibinfo{person}{Shuang Liu}, \bibinfo{person}{Baiyang Zhao},
+  \bibinfo{person}{Renjie Guo}, \bibinfo{person}{Guozhu Meng},
+  \bibinfo{person}{Fan Zhang}, {and} \bibinfo{person}{Meishan Zhang}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Have you been properly notified? automatic
+  compliance analysis of privacy policy text with GDPR article 13}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the Web Conference 2021}}.
+  \bibinfo{pages}{2154--2164}.
+\newblock
+
+
+\bibitem[Medina~Serrano et~al\mbox{.}(2020)]%
+        {medina2020dancing}
+\bibfield{author}{\bibinfo{person}{Juan~Carlos Medina~Serrano},
+  \bibinfo{person}{Orestis Papakyriakopoulos}, {and} \bibinfo{person}{Simon
+  Hegelich}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Dancing to the partisan beat: A first analysis of
+  political communication on TikTok}. In \bibinfo{booktitle}{\emph{Proceedings
+  of the 12th ACM Conference on Web Science}}. \bibinfo{pages}{257--266}.
+\newblock
+
+
+\bibitem[Merhi et~al\mbox{.}(2023)]%
+        {merhi2023information}
+\bibfield{author}{\bibinfo{person}{Maya Merhi}, \bibinfo{person}{Sarah
+  Rajtmajer}, {and} \bibinfo{person}{Dongwon Lee}.}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Information operations in turkey: Manufacturing
+  resilience with free twitter accounts}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the International AAAI Conference on
+  Web and Social Media}}, Vol.~\bibinfo{volume}{17}. \bibinfo{pages}{638--649}.
+\newblock
+
+
+\bibitem[Papadamou et~al\mbox{.}(2022)]%
+        {papadamou_it_2022}
+\bibfield{author}{\bibinfo{person}{Kostantinos Papadamou},
+  \bibinfo{person}{Savvas Zannettou}, \bibinfo{person}{Jeremy Blackburn},
+  \bibinfo{person}{Emiliano~De Cristofaro}, \bibinfo{person}{Gianluca
+  Stringhini}, {and} \bibinfo{person}{Michael Sirivianos}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{“It Is Just a Flu”: Assessing the Effect of
+  Watch History on {YouTube}’s Pseudoscientific Video Recommendations}.
+\newblock   \bibinfo{volume}{16} (\bibinfo{year}{2022}),
+  \bibinfo{pages}{723--734}.
+\newblock
+\showISSN{2334-0770}
+\urldef\tempurl%
+\url{https://ojs.aaai.org/index.php/ICWSM/article/view/19329}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Papakyriakopoulos and Goodman(2022)]%
+        {papakyriakopoulos2022impact}
+\bibfield{author}{\bibinfo{person}{Orestis Papakyriakopoulos} {and}
+  \bibinfo{person}{Ellen Goodman}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{The impact of Twitter labels on misinformation
+  spread and user engagement: Lessons from Trump’s election tweets}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the ACM web conference 2022}}.
+  \bibinfo{pages}{2541--2551}.
+\newblock
+
+
+\bibitem[Ribeiro and West(2021)]%
+        {ribeiro2021youniverse}
+\bibfield{author}{\bibinfo{person}{Manoel~Horta Ribeiro} {and}
+  \bibinfo{person}{Robert West}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{YouNiverse: Large-Scale Channel and Video Metadata
+  from English-Speaking YouTube}. In \bibinfo{booktitle}{\emph{ICWSM}}.
+  \bibinfo{pages}{1016--1024}.
+\newblock
+
+
+\bibitem[Simpson and Semaan(2021)]%
+        {simpson2021you}
+\bibfield{author}{\bibinfo{person}{Ellen Simpson} {and} \bibinfo{person}{Bryan
+  Semaan}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{For You, or For" You"? Everyday LGBTQ+ Encounters
+  with TikTok}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the ACM on human-computer
+  interaction}} \bibinfo{volume}{4}, \bibinfo{number}{CSCW3}
+  (\bibinfo{year}{2021}), \bibinfo{pages}{1--34}.
+\newblock
+
+
+\bibitem[Southern(2022)]%
+        {southern_youtube_2022}
+\bibfield{author}{\bibinfo{person}{Matt~G. Southern}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{{YouTube} Shorts Hits 30 Billion Views Per Day}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.searchenginejournal.com/youtube-shorts-hits-30-billion-views-per-day/447785/}}.
+\newblock
+
+
+\bibitem[Su et~al\mbox{.}(2021)]%
+        {su2021viewing}
+\bibfield{author}{\bibinfo{person}{Conghui Su}, \bibinfo{person}{Hui Zhou},
+  \bibinfo{person}{Liangyu Gong}, \bibinfo{person}{Binyu Teng},
+  \bibinfo{person}{Fengji Geng}, {and} \bibinfo{person}{Yuzheng Hu}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Viewing personalized video clips recommended by
+  TikTok activates default mode network and ventral tegmental area}.
+\newblock \bibinfo{journal}{\emph{NeuroImage}}  \bibinfo{volume}{237}
+  (\bibinfo{year}{2021}), \bibinfo{pages}{118136}.
+\newblock
+
+
+\bibitem[{Todd Sherman}(2021)]%
+        {ytShortsUSIntroduction}
+\bibfield{author}{\bibinfo{person}{{Todd Sherman}}.}
+  \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{title}{Bringing YouTube Shorts to the U.S.}
+\newblock
+  \bibinfo{howpublished}{\url{https://blog.youtube/news-and-events/youtube-shorts-united-states/}}.
+\newblock
+
+
+\bibitem[{Victor Potrel}(2022)]%
+        {forbesPopularityShorts}
+\bibfield{author}{\bibinfo{person}{{Victor Potrel}}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{Five Insights Into The Popularity Of Short-Form Video
+  Content}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.forbes.com/sites/forbescommunicationscouncil/2022/09/06/five-insights-into-the-popularity-of-short-form-video-content/}}.
+\newblock
+
+
+\bibitem[Wang and Scherr(2022)]%
+        {Wang_Scherr_2022}
+\bibfield{author}{\bibinfo{person}{Kexin Wang} {and} \bibinfo{person}{Sebastian
+  Scherr}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Dance the Night Away: How Automatic TikTok Use
+  Creates Pre-Sleep Cognitive Arousal and Daytime Fatigue}.
+\newblock \bibinfo{journal}{\emph{Mobile Media \& Communication}}
+  \bibinfo{volume}{10}, \bibinfo{number}{2} (\bibinfo{date}{May}
+  \bibinfo{year}{2022}), \bibinfo{pages}{316–336}.
+\newblock
+\showISSN{2050-1579}
+\urldef\tempurl%
+\url{https://doi.org/10.1177/20501579211056116}
+\showDOI{\tempurl}
+
+
+\bibitem[Wattenhofer et~al\mbox{.}(2012)]%
+        {wattenhofer_youtube_2012}
+\bibfield{author}{\bibinfo{person}{Mirjam Wattenhofer}, \bibinfo{person}{Roger
+  Wattenhofer}, {and} \bibinfo{person}{Zack Zhu}.}
+  \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{The {YouTube} Social Network}.
+\newblock
+  \bibinfo{howpublished}{\url{https://ojs.aaai.org/index.php/ICWSM/article/view/14243}}.
+\newblock  \bibinfo{volume}{6}, \bibinfo{number}{1} (\bibinfo{year}{2012}),
+  \bibinfo{pages}{354--361}.
+\newblock
+\showISSN{2334-0770}
+\newblock
+\shownote{Number: 1}.
+
+
+\bibitem[Wu and Resnick(2021)]%
+        {wu2021crosspartisan}
+\bibfield{author}{\bibinfo{person}{Siqi Wu} {and} \bibinfo{person}{Paul
+  Resnick}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Cross-Partisan Discussions on YouTube:
+  Conservatives Talk to Liberals but Liberals Don't Talk to Conservatives}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the Fifteenth International {AAAI}
+  Conference on Web and Social Media, {ICWSM} 2021, held virtually, June 7-10,
+  2021}}, \bibfield{editor}{\bibinfo{person}{Ceren Budak},
+  \bibinfo{person}{Meeyoung Cha}, \bibinfo{person}{Daniele Quercia}, {and}
+  \bibinfo{person}{Lexing Xie}} (Eds.). \bibinfo{publisher}{{AAAI} Press},
+  \bibinfo{pages}{808--819}.
+\newblock
+\urldef\tempurl%
+\url{https://ojs.aaai.org/index.php/ICWSM/article/view/18105}
+\showURL{%
+\tempurl}
+
+
+\bibitem[{YouTube Developers}(2022)]%
+        {youtubedataAPI}
+\bibfield{author}{\bibinfo{person}{{YouTube Developers}}.}
+  \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{YouTube Data API | Google for Developers}.
+\newblock
+  \bibinfo{howpublished}{\url{https://developers.google.com/youtube/v3/}}.
+\newblock
+
+
+\bibitem[{YouTube Help}(2023a)]%
+        {createShorts}
+\bibfield{author}{\bibinfo{person}{{YouTube Help}}.}
+  \bibinfo{year}{2023}\natexlab{a}.
+\newblock \bibinfo{title}{Create Shorts}.
+\newblock
+  \bibinfo{howpublished}{\url{https://support.google.com/youtube/topic/10343432}}.
+\newblock
+
+
+\bibitem[{YouTube Help}(2023b)]%
+        {uploadvideos}
+\bibfield{author}{\bibinfo{person}{{YouTube Help}}.}
+  \bibinfo{year}{2023}\natexlab{b}.
+\newblock \bibinfo{title}{Upload Videos}.
+\newblock
+  \bibinfo{howpublished}{\url{https://support.google.com/youtube/topic/16547}}.
+\newblock
+
+
+\bibitem[{YouTube Research}(2022a)]%
+        {youtubeResearchTerms}
+\bibfield{author}{\bibinfo{person}{{YouTube Research}}.}
+  \bibinfo{year}{2022}\natexlab{a}.
+\newblock \bibinfo{title}{Program Terms \& Conditions}.
+\newblock
+  \bibinfo{howpublished}{\url{https://research.youtube/policies/terms/}}.
+\newblock
+
+
+\bibitem[{YouTube Research}(2022b)]%
+        {youtubeResearchProgram}
+\bibfield{author}{\bibinfo{person}{{YouTube Research}}.}
+  \bibinfo{year}{2022}\natexlab{b}.
+\newblock \bibinfo{title}{YouTube Researcher Program}.
+\newblock \bibinfo{howpublished}{\url{https://research.youtube/}}.
+\newblock
+
+
+\bibitem[Zeng and Abidin(2021)]%
+        {zeng2021okboomer}
+\bibfield{author}{\bibinfo{person}{Jing Zeng} {and} \bibinfo{person}{Crystal
+  Abidin}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{‘\# OkBoomer, time to meet the Zoomers’:
+  Studying the memefication of intergenerational politics on TikTok}.
+\newblock \bibinfo{journal}{\emph{Information, Communication \& Society}}
+  \bibinfo{volume}{24}, \bibinfo{number}{16} (\bibinfo{year}{2021}),
+  \bibinfo{pages}{2459--2481}.
+\newblock
+
+
+\bibitem[Zhang et~al\mbox{.}(2022)]%
+        {9758751}
+\bibfield{author}{\bibinfo{person}{Cevin Zhang}, \bibinfo{person}{Hemingxi
+  Zheng}, {and} \bibinfo{person}{Qing Wang}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Driving Factors and Moderating Effects Behind
+  Citizen Engagement With Mobile Short-Form Videos}.
+\newblock \bibinfo{journal}{\emph{IEEE Access}}  \bibinfo{volume}{10}
+  (\bibinfo{year}{2022}), \bibinfo{pages}{40999--41009}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1109/ACCESS.2022.3167687}
+\showDOI{\tempurl}
+
+
+\end{thebibliography}

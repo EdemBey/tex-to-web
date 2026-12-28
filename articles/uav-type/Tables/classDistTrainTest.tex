@@ -1,0 +1,30 @@
+\begin{table*}[!htb]\centering
+\begin{threeparttable}[!htb]\centering
+\scriptsize
+\begin{tabular}{lrrrrr@{\hspace{0.6cm}}rrrr@{\hspace{0.6cm}}rrrrr}\toprule
+& &\multicolumn{4}{c}{Quadrotor} &\multicolumn{4}{c}{Fixed-Wing} &\multicolumn{4}{c}{Hexarotor} \\\midrule
+& &Train &Test Fold &Train Class &Test Class &Train &Test Fold &Train Class &Test Class &Train &Test Fold &Train Class &Test Class \\ & &Count &Count &\%  &\% &Count &Count &\% &\% &Count &Count &\% &\% \\
+\arrayrulecolor{gray}\hline
+No Changes & &11592 &1288 &94.17\cellcolor{blue1} &94.43 &378 &42 &3.07 \cellcolor{green4} &3.08 &306 &34 &2.49 \cellcolor{purp4} &2.49 \\
+\hline
+Minority Class &150 &11592 &1288 &91.87 \cellcolor{blue2} &94.43 &567 &42 &4.49 \cellcolor{green3} &3.08 &459 &34 &3.64 \cellcolor{purp3} &2.49 \\ Increase
+&200 &11592 &1288 &89.44 \cellcolor{blue3} &94.43 &756 &42 &5.83 \cellcolor{green2} &3.08 &612 &34 &4.72 \cellcolor{purp2} &2.49 \\
+&250 &11592 &1288 &87.12 \cellcolor{blue4} &94.43 &949 &42 &7.13 \cellcolor{green1} &3.08 &765 &34 &5.75 \cellcolor{purp1} &2.49 \\
+\hline
+Majority Class &25 &8694 &1288 &92.71 \cellcolor{blue2} &94.43 &378 &42 &4.03 \cellcolor{green3} &3.08 &306 &34 &3.26 \cellcolor{purp3} &2.49  \\ Decrease
+&50 &5796 &1288 &89.44 \cellcolor{blue3} &94.43 &378 &42 &5.83 \cellcolor{green2} &3.08 &306 &34 &4.72 \cellcolor{purp2} &2.49 \\
+&75 &2898 &1288 &80.9 \cellcolor{blue4} &94.43 &378 &42 &10.55 \cellcolor{green1} &3.08 &306 &34 &8.54 \cellcolor{purp1} &2.49 \\
+\bottomrule
+\end{tabular}
+    \begin{tablenotes}
+        \item Color gradient- Class Contribution Increases and Decreases
+    \end{tablenotes}
+
+\smallskip
+
+\caption{Class Distributions in Train and Test: The class distributions for the quadrotor, fixed-wing and hexarotor classes alongside their changes as we incorporate more instances for the minority class and remove instances from the majority class. The number of train instances decrease or increase accordingly (darker indicates more instances), but the number of test instances remain the same and are unchanged to maintain consistency for the unseen examples. We keep this consistency in the test instances so that there is no additional bias introduced by the augmented or decreased samples.}
+\label{tab:ClassDistributionTrainTest}
+
+\end{threeparttable}
+\end{table*}
+

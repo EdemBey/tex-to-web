@@ -1,0 +1,21 @@
+\begin{table}[!htp]\centering
+\begin{threeparttable}[!htb]\centering
+\scriptsize
+\begin{tabular}{lrrrrrr}\toprule
+& &\multicolumn{2}{c}{Fixed-Wing} &\multicolumn{2}{c}{Hexarotor} \\\midrule
+&Trial &Precision &Recall &Precision &Recall \\
+\hline
+Without Changes to Distribution &1 &80.51 &67.46 &57.08 &34.03 \\
+With Changes to Distribution &21 &67.07 &75.74 & & \\
+With Changes to Distribution &27 & & &21.11 &82.76 \\
+\hline
+Precision and Recall Tradeoff & &-13.44 &+8.28 &-35.97 &+48.73 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+
+\end{threeparttable}
+\caption{The tradeoff in precision and recall when changing the distribution of classes using over and undersampling. Depending on the class sampling technique used (refer to the trial numbers), there is chance of increasing precision at the cost of recall and vice-versa with increasing recall.}
+\label{tab:percisionRecallTradeoff}
+\end{table}

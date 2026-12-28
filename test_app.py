@@ -1,17 +1,18 @@
 """python -m unittest"""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pymupdf
 
 import app
 import tex
-from convert import read_tex, split_floats
+from convert import draw_lost_tables, read_tex, split_floats
 
 MAIN = r"""\documentclass{article}
 \usepackage[utf8]{inputenc}
@@ -95,12 +96,12 @@ class Test(unittest.TestCase):
             '<html lang="ru">', "<h1>Оценки в", "Аннотация.", "Введение</h2>", "Доказательство",
             r"\(\eqref{eq:a}\)", r"x \in \mathbb{R}", '[<a href="#ref-knuth">1</a>]', 'src="web-drawing-1.svg"', 'src="figure-eps-converted-to.pdf.svg"',
             "См. i.e., и i.e.", '<div id="tab:m">', "<caption>Таблица 1. Матрица", 'href="paper.pdf"', 'id="ref-knuth"',
-            'src="img-plot.pdf.svg"', '<a href="#fig:p">7</a>', '<figcaption>Рис. 7. График',
+            'src="img/plot.pdf.svg"', '<a href="#fig:p">7</a>', '<figcaption>Рис. 7. График',
             'раздел <a href="#sec:intro"',
         ):
             self.assertIn(part, text)
         self.assertNotIn(r"\[\begin", text)
-        self.assertTrue((app.SITE / slug / "img-plot.pdf.svg").exists())
+        self.assertTrue((app.SITE / slug / "img/plot.pdf.svg").exists())
         self.assertTrue((app.SITE / slug / "paper.pdf").exists())
         self.assertTrue(any("missing" in w for w in warnings), warnings)
         self.assertIn('href="my-paper/"', (app.SITE / "index.html").read_text(encoding="utf-8"))
@@ -149,6 +150,37 @@ class Test(unittest.TestCase):
         path = self.root / "a.tex"
         path.write_bytes(b"a\r\nb")
         self.assertEqual(read_tex(path), "a\nb")
+
+    def test_one_bad_line_does_not_spoil_utf8(self):
+        path = self.root / "refs.bib"
+        path.write_bytes("Müller\n".encode() + "Café".encode("latin-1"))
+        self.assertEqual(read_tex(path, "latin1"), "Müller\nCafé")
+
+    def test_failed_lost_table_is_reported(self):
+        table = r"\begin{table}\label{t}\begin{tabular}{l}a\end{tabular}\end{table}"
+        warnings = []
+        with patch.object(tex, "draw", return_value=1):
+            self.assertTrue(draw_lost_tables({"main.tex": table}, "main.tex", Mock(labels={"t": "1"}), "", warnings))
+        self.assertEqual(warnings, ["Не нарисовано таблиц: 1"])
+
+    @unittest.skipUnless(tex.available(), "нужен LaTeX")
+    def test_equation_tags(self):
+        text, warnings = self.build({"main.tex": r"""\documentclass{article}\usepackage{amsmath}
+\newcommand{\supplement}{\setcounter{equation}{0}}\renewcommand{\thesection}{\Roman{section}}
+\title{T}\begin{document}\maketitle\section{S}\begin{align}e\end{align}\begin{align}f\label{w}\end{align}\label{w}
+\begin{equation}\begin{split}a\\b\label{s}\end{split}\end{equation}
+\begin{equation}c\tag*{P}\label{p}\end{equation}
+\begin{equation}d\label{d} % old: \label{d}
+\end{equation} \eqref{d}
+\end{document}"""}, latex=True)
+        self.assertIn('tags: "ams"', text)  # счётчик меняет только невызванный макрос
+        self.assertIn(r"\end{split}\label{s}", text)
+        self.assertEqual((text.count(r"\label{d}"), text.count(r"\tag"), warnings), (1, 1, ""))
+        path = app.ARTICLES / "p/main.tex"
+        text, _ = self.build({"main.tex": path.read_text().replace(r"\maketitle", r"\maketitle\setcounter{equation}{4}")},
+                             latex=True)
+        for part in (r"\end{split}\tag{7}\label{s}", r"\tag*{P}\label{p}", r"\tag{8}\label{d}"):
+            self.assertIn(part, text)
 
     def test_split_floats(self):
         for block in (
@@ -228,6 +260,101 @@ Math $x\in\R^n$ and $\bx$. \citeauthor{k} (\citeyear{k}), \citet{k}. \fbox{boxed
             self.assertIn(part, text)
         for part in ("ccs2012", "1354", "tempurl", "Header"):
             self.assertNotIn(part, text)
+
+    def build(self, files, latex):
+        """Собирает статью p из files. Возвращает её страницу и предупреждения."""
+        for name, content in files.items():
+            path = app.ARTICLES / "p" / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content if isinstance(content, bytes) else content.encode())
+        with patch.object(app, "report") as report, patch.object(tex, "available", return_value=latex):
+            failed = app.build()
+        warnings = " ".join(call.args[2] for call in report.call_args_list)
+        self.assertEqual(failed, [], warnings)
+        return self.article("p"), warnings
+
+    def test_captions_labels_and_images(self):
+        def pdf(*widths):
+            file = pymupdf.open()
+            for width in widths:
+                file.new_page(width=width, height=100)
+            return file.tobytes()
+        table = r"\begin{table}\caption{Results}\begin{tabular}{l}a\end{tabular}\begin{tabular}{l}b\end{tabular}\end{table}"
+        text, warnings = self.build({
+            "main.tex": r"""\documentclass{article}\input{preamble}
+\title{Имя\thanks{Грант}}\begin{document}\maketitle
+""" + table + table + r"""
+\begin{figure}\includegraphics{img/a}\caption*{Без номера}\end{figure}
+\begin{figure}\includegraphics{img-a}\caption{С номером}\end{figure}
+\includegraphics[page=2]{pages.pdf} \includegraphics[page=9]{pages.pdf}
+\begin{equation}x\label{twice}\end{equation}\begin{equation}y\label{twice}\end{equation}
+\begin{verbatim}
+\label{twice}
+\end{verbatim}
+\begin{tabular}{ll}\makecell{A\\} & \fbox{B\\}\\ C & D\end{tabular}
+\begin{longtable}{l}\caption*{Длинная}\\ a\end{longtable}
+\end{document}""",
+            "preamble.tex": "% \\usepackage[english]{babel}\n\\usepackage[english,russian]{babel}",
+            "other.tex": r"\usepackage[russian,english]{babel}",
+            "img/a.pdf": pdf(10), "img-a.pdf": pdf(20), "pages.pdf": pdf(30, 40),
+        }, latex=False)
+        for part in ("<title>Имя</title>", "Таблица 1. Results", "Таблица 2. Results", "<figcaption>Без номера", "<caption>Длинная",
+                     "Рис. 1. С номером", 'src="img/a.pdf.svg"', 'src="img-a.pdf.svg"', 'src="pages.pdf-2.svg"'):
+            self.assertIn(part, text)
+        self.assertEqual(text.count("Results</caption>"), 2)
+        self.assertEqual(text.count(r"\label{twice}"), 2)  # вторая формула и листинг
+        self.assertIn("twice", warnings)
+        self.assertIn("pages.pdf.page9", warnings)
+        self.assertNotRegex(text, "[\ue000\ue001]")
+        self.assertIn('width="40"', (app.SITE / "p/pages.pdf-2.svg").read_text(encoding="utf-8"))
+        self.assertIn('<a href="p/">Имя</a>', (app.SITE / "index.html").read_text(encoding="utf-8"))
+
+    def test_declared_encoding(self):
+        text, _ = self.build({
+            "main.tex": r"\documentclass{article}\usepackage[latin1]{inputenc}\author{René}\title{T}"
+                        r"\begin{document}\maketitle\cite{k}\bibliography{refs}\end{document}".encode("latin-1"),
+            "main.bbl": r"\begin{thebibliography}{1}\bibitem{k} Müller.\end{thebibliography}".encode("latin-1"),
+        }, latex=False)
+        self.assertIn("René", text)
+        self.assertIn("Müller", text)
+
+    @unittest.skipUnless(tex.available(), "нужен LaTeX")
+    def test_drafts_drawings_and_lost_tables(self):
+        text, warnings = self.build({
+            "main.tex": r"""\documentclass{article}\usepackage{amsmath,tikz,tabularx,scalerel}
+\newcommand{\unused}{\begin{tikzpicture}\draw (0,0)--(9,9);\end{tikzpicture}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}\newcommand{\pic}[1]{\begin{tikzpicture}\draw[#1] (0,0)--(1,1);\end{tikzpicture}}
+\title{T}\begin{document}\maketitle See \cite{k}, \eqref{group} \pic{red}\pic{blue}
+\scalerel*{\begin{tikzpicture}\draw (0,0)--(1,1);\end{tikzpicture}}{X}
+\begin{figure}\input{circle.tikz}\caption{Circle}\label{f}\end{figure}\begin{figure}\input{plot.pgf}\caption{Plot}\end{figure}
+\begin{table}\caption{Lost}\label{t}\begin{tabularx}{5cm}{LL}a&b\end{tabularx}\end{table}
+\begin{subequations}\label{group}\begin{align}a\label{a}\\b\label{b}\end{align}\end{subequations}
+\begin{thebibliography}{1}\providecommand{\newblock}{\relax}\providecommand{\bibinfo}[2]{#2}
+\providecommand{\BIBentryALTinterwordspacing}{\spaceskip=\fontdimen2\font plus 4\fontdimen3\font minus \fontdimen4\font\relax}
+\bibitem{k} \BIBentryALTinterwordspacing Kay. \newblock Book.\end{thebibliography}\end{document}""",
+            "a_standalone.tikz": r"\documentclass{standalone}\begin{document}\end{document}",
+            "plot.pgf": r"\begin{pgfpicture}\pgfpathmoveto{\pgfpointorigin}\pgfpathlineto{\pgfpoint{50pt}{50pt}}\pgfusepath{stroke}\end{pgfpicture}",
+            "circle.tikz": r"\begin{tikzpicture}\draw (0,0) circle (1);\end{tikzpicture}",
+            "a_draft.tex": r"\begin{thebibliography}{1}\bibitem{z} Z.\bibitem{k} Kay.\end{thebibliography}",
+        }, latex=True)
+        for part in ('[<a href="#ref-k">1</a>]', "<p>Kay. Book.</p>", r"\tag{1a}\label{a}", r"\tag{1b}\label{b}", '(<a href="#group">1</a>)'):
+            self.assertIn(part, text)
+        circle, table = (float(re.search(rf'id="{label}".*?src="web-drawing-\d+\.svg" style="width:([\d.]+)in', text, re.S)[1])
+                         for label in "ft")
+        self.assertLess(circle, 1.2)  # круг 2 см, таблица 5 см, на сайте в 1.2 раза крупнее
+        self.assertGreater(table, 2)
+        files = re.findall(r'src="(web-drawing-\d+\.svg)"', text)
+        self.assertEqual((len(files), len(set(files))), (3, 3))  # круг, график, таблица
+        self.assertNotIn("Не нарисовано таблиц", warnings)
+
+    def test_fresh_warnings_first(self):
+        convert = lambda folder, out, date: (out.mkdir(), (out / "index.html").write_text("<h1>T</h1>"), [folder.name])[2]
+        with patch.object(app, "convert", convert), patch.object(app, "report") as report:
+            for slug in ("z", "a"):
+                (app.ARTICLES / slug).mkdir(parents=True)
+                report.reset_mock()
+                app.build()
+        self.assertEqual([call.args[2] for call in report.call_args_list], ["a", "z"])
 
 
 if __name__ == "__main__":

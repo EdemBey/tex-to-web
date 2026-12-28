@@ -13,7 +13,7 @@ MIKTEX = Path(__file__).parent / ".miktex/texmfs/install/miktex/bin/x64"
 PATH = os.pathsep.join([str(MIKTEX), os.environ["PATH"]]) if MIKTEX.exists() else os.environ["PATH"]
 TIMEOUT = 600  # секунд на один запуск: первая сборка докачивает пакеты
 
-DRAWING = re.compile(r"\\begin\{(tikzpicture|tikzcd|circuitikz|forest|algorithm|webdraw)\}.*?\\end\{\1\}", re.S)
+DRAWING = re.compile(r"\\begin\{(tikzpicture|tikzcd|circuitikz|forest|pgfpicture|algorithm|webdraw)\}.*?\\end\{\1\}", re.S)
 DEFINITION = re.compile(
     r"\\(?:def|gdef|DeclareRobustCommand|(?:re|provide)?(?:new)?command)\*?\s*\{?\\([A-Za-z]+)\}?\s*\{")
 # печатают текст, но на странице уже есть или меняют документ
@@ -46,7 +46,7 @@ def run(command, cwd):
 def engine(path, job=None):
     text = path.read_text(encoding="utf-8")
     modern = re.search(r"^[^%\n]*\\usepackage(\[[^\]]*\])?\{[^}]*(fontspec|polyglossia|unicode-math)", text, re.M)
-    return ["xelatex" if modern else "pdflatex", "-interaction=nonstopmode", "-file-line-error",
+    return ["xelatex" if modern else "pdflatex", "-interaction=nonstopmode", "-file-line-error", "-recorder",
             f"-jobname={job or path.stem}", path.name]
 
 
@@ -70,6 +70,12 @@ def compile_pdf(main):
     return (pdf if pdf.exists() else None), list(dict.fromkeys(errors))[:3]
 
 
+def used_files(main):
+    """Файлы, которые LaTeX прочитал при сборке main.tex, по его журналу .fls."""
+    log = main.with_suffix(".fls").read_text(encoding="utf-8", errors="replace")
+    return {(main.parent / name).resolve() for name in re.findall(r"(?m)^INPUT (.+)$", log)}
+
+
 def commented(text, position):
     line = text[text.rfind("\n", 0, position) + 1:position]
     return re.search(r"(?<!\\)%", line)
@@ -78,7 +84,8 @@ def commented(text, position):
 def draw(sources, main):
     """Рисует TikZ и подобное настоящим LaTeX и заменяет в sources на картинки. Возвращает число неудач."""
     marked, envs = {}, set()
-    first = found = len(list(main.parent.glob("web-drawing-*.svg")))  # второй вызов продолжает счёт
+    # второй вызов продолжает счёт. Номера бывают с пропусками, поэтому берём наибольший, а не число файлов
+    first = found = max((int(p.stem.rpartition("-")[2]) for p in main.parent.glob("web-drawing-*.svg")), default=0)
 
     def mark(m):
         nonlocal found
@@ -100,7 +107,13 @@ def draw(sources, main):
         for path, text in marked.items():
             if path == main:
                 text = text.replace("\\begin{document}", preview + "\n\\begin{document}", 1)
+            # рисунки первого вызова уже в SVG, LaTeX его не читает. Квадрат, а не пусто: \scalerel делит на размер
+            text = re.sub(r"\\includegraphics\[[^\]]*\]\{web-drawing-\d+\}", r"\\phantom{\\rule{1cm}{1cm}}", text)
+            # список литературы уже переписан для pandoc, LaTeX на нём обрывается, а рисунков там нет
+            text = re.sub(r"\\begin\{enumerate\}(?:(?!\\(?:begin|end)\{enumerate\}).)*?\\hypertarget\{ref-.*?\\end\{enumerate\}",
+                          "", text, flags=re.S)
             path.write_text(text, encoding="utf-8")
+        pdf.unlink(missing_ok=True)  # иначе после сбоя прочитали бы рисунки первого вызова
         run(engine(main, "web-drawings"), main.parent)
 
     images, repeated, lost = {}, set(), found - first

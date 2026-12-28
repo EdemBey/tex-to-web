@@ -1,0 +1,51 @@
+@import url("literata/literata.css");
+
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#f2f1ed, #0a0a0a);
+  --paper: light-dark(#141413, #e8e8e5);
+  --ash: light-dark(#66665f, #8c8c88);
+  --line: light-dark(#14141333, #e8e8e533);
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: 1.0625rem/1.65 Literata, Georgia, serif;
+  overflow-wrap: break-word;
+}
+nav, .meta, time, figcaption, caption, .footnotes { font-size: .875rem; color: var(--ash); }
+a { color: inherit; text-decoration-color: var(--ash); text-underline-offset: .25em; }
+a:hover { text-decoration-color: currentColor; }
+h1, h2, h3, h4 { font-weight: 500; line-height: 1.25; }
+h1 { margin: 2.5rem 0 .75rem; font-size: 1.9rem; letter-spacing: -.02em; }
+h2 { margin: 3rem 0 1rem; font-size: 1.35rem; }
+h3, h4 { margin: 2rem 0 .75rem; font-size: 1.1rem; }
+.header-section-number { margin-right: .5em; color: var(--ash); }
+
+.articles { margin-top: 3rem; padding: 0; list-style: none; }
+.articles li { display: flex; gap: 1.5rem; margin-bottom: 1rem; align-items: baseline; }
+time { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+
+.abstract { margin: 2rem 0; padding-left: 1rem; border-left: 1px solid var(--line); }
+.theorem, .proof { margin: 1.5rem 0; }
+mjx-container[display="true"] { min-width: 0 !important; max-width: 100%; overflow: auto hidden; scrollbar-width: thin; padding: .2rem 0; }
+
+figure { margin: 2rem 0; text-align: center; }
+figure figure { display: inline-block; max-width: 100%; margin: .5rem; }
+img { max-width: 100%; height: auto; background: #fff; }
+caption { margin: 0 auto .5rem; }
+table { display: block; width: fit-content; max-width: 100%; margin: 2rem auto; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: .35rem .75rem; border-bottom: 1px solid var(--line); }
+
+pre { padding: 1rem; overflow-x: auto; border: 1px solid var(--line); }
+code { font: .85em/1.5 ui-monospace, Consolas, monospace; }
+blockquote { margin-inline: 1rem; color: var(--ash); }
+hr { border: 0; border-top: 1px solid var(--line); }
+.csl-entry { display: flex; gap: .75rem; margin-bottom: .6rem; }
+.center { text-align: center; }
+.footnotes { margin-top: 3rem; }
+

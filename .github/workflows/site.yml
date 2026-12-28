@@ -1,0 +1,58 @@
+# В PR собирает сайт и показывает ошибки статей, после мержа публикует на GitHub Pages.
+name: site
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # дата статьи это дата её первого коммита
+      - uses: actions/cache@v6
+        with:
+          path: site
+          key: site-${{ github.run_id }}
+          restore-keys: site- # неизменённые статьи берутся из прошлой сборки
+      # сами пакеты LaTeX здесь не докачиваются: на «File x.sty not found» добавить нужный texlive-*
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-extra texlive-pictures texlive-science texlive-publishers texlive-xetex \
+            texlive-lang-cyrillic texlive-fonts-extra texlive-fonts-recommended cm-super \
+            texlive-bibtex-extra biber ghostscript preview-latex-style \
+            texlive-plain-generic texlive-font-utils texlive-humanities
+      - run: pip install --break-system-packages -r requirements.txt
+      - run: python3 -m unittest
+      - run: python3 app.py build
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

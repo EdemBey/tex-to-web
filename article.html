@@ -1,0 +1,11 @@
+<header>
+<h1>$title$</h1>
+<p class="meta">$for(author)$$author$$sep$, $endfor$$if(author)$ · $endif$$if(date)$$date$$else$$added$$endif$$if(pdf)$ · <a href="paper.pdf">PDF</a>$endif$</p>
+$if(abstract)$
+<section class="abstract">
+$abstract$
+</section>
+$endif$
+</header>
+<!--body-->
+$body$

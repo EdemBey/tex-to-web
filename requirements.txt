@@ -1,0 +1,2 @@
+pypandoc_binary==1.17
+pymupdf==1.26.7

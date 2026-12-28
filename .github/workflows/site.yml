@@ -36,7 +36,7 @@ jobs:
             texlive-bibtex-extra biber ghostscript preview-latex-style \
             texlive-plain-generic texlive-font-utils texlive-humanities
       - run: pip install --break-system-packages -r requirements.txt
-      - run: python3 -m unittest
+      - run: env -u GITHUB_ACTIONS python3 -m unittest # без пометок в PR от тестовых статей
       - run: python3 app.py build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

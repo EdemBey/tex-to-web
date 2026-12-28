@@ -7,6 +7,13 @@ WORDS = {
     "en": {"figure": "Figure", "table": "Table", "ref": {"section": "Section", "figure": "Figure", "table": "Table"}},
 }
 GROUP = r"\{((?:[^{}]|\{[^{}]*\})*)\}"
+MARK = "\ue000\\d+(\\*?)\ue001"  # ставит mark_captions
+
+
+def mark_captions(text, count):
+    """Метка в начале каждой \\caption: pandoc теряет звёздочку и то, из одной ли таблицы одинаковые подписи."""
+    return re.sub(r"\\caption(\*?)(\s*(?:\[[^\]]*\])?\s*)\{",
+                  lambda m: f"\\caption{m[2]}{{\ue000{next(count)}{m[1]}\ue001", text)
 
 
 class Numbers:
@@ -43,7 +50,7 @@ def number_headings(body, numbers):
 
 
 def number_captions(body, numbers, words, warnings):
-    # одну подпись pandoc ставит над каждой таблицей внутри table, оставляем первую
+    # одну подпись pandoc ставит над каждой таблицей внутри table, оставляем первую. У разных table разные метки
     captions = set()
 
     def once(m):
@@ -64,16 +71,19 @@ def number_captions(body, numbers, words, warnings):
             stack.pop()
         elif tag.startswith("<div"):
             table_id = m[2]
-        elif tag == "<figcaption>" and len(stack) == 1:  # глубже подрисунки, они без номера
+        elif m[3] or m[4]:  # \caption* без номера
+            table_id = None if m[4] else table_id
+        elif tag.startswith("<figcaption>") and len(stack) == 1:  # глубже подрисунки, они без номера
             seen["figure"].append(stack[0])
             return f"{tag}\0figure{len(seen['figure']) - 1}\0"
-        elif tag == "<caption>":
+        elif tag.startswith("<caption>"):
             seen["table"].append(table_id)
             table_id = None
             return f"{tag}\0table{len(seen['table']) - 1}\0"
         return tag
     body = re.sub(r'<figure\b(?:[^>]*?\bid="([^"]*)")?[^>]*>|</figure>|<div id="([^"]*)"[^>]*>(?=\s*<table>)'
-                  r"|<figcaption>|<caption>", visit, body)
+                  rf"|<figcaption>(?:{MARK})?|<caption>(?:{MARK})?", visit, body)
+    body = re.sub(MARK, "", body)
     for kind, ids in seen.items():
         real, last = numbers.lists[kind], "0"
         if len(real) > len(ids):
@@ -87,13 +97,31 @@ def number_captions(body, numbers, words, warnings):
     return body
 
 
-def link_references(article, numbers, words, force_tags=False):
-    # номера формул ставит MathJax. Если в PDF они вида (2.1), сам он так не умеет, передаём готовые
+def link_references(article, numbers, words, warnings, force_tags=False):
+    # комментарии pandoc оставляет внутри формул, метки в них не настоящие
+    article = re.sub(r'<span class="math display".*?</span>', lambda m: re.sub(
+        r"(?<!\\)%[^\n]*?(?=\n|(?:\\\])?</span>)", "", m[0]), article, flags=re.S)
+    # внутри split MathJax не принимает ни \tag, ни \label, выносим метку наружу
+    article = re.sub(r"(\\begin\{(split|aligned|gathered)\}(?:(?!\\end\{\2\}).)*?)(\\label\{[^}]*\})"
+                     r"((?:(?!\\end\{\2\}).)*\\end\{\2\})", r"\1\4\3", article, flags=re.S)
+    # MathJax вместо формулы с повторной меткой показывает ошибку. LaTeX ссылается на последнюю, её и оставляем
+    label_or_code = re.compile(r"<(pre|code)\b.*?</\1>|\\label\{([^}]*)\}", re.S)
+    found = [m for m in label_or_code.finditer(article) if not m[1]]
+    last = {m[2]: m.start() for m in found}
+    repeated = {m[2] for m in found if m.start() != last[m[2]]}
+    if repeated:
+        warnings.append("Метка у нескольких формул, ссылка ведёт на последнюю: "
+                        + ", ".join(sorted(map(html.unescape, repeated))))
+        article = label_or_code.sub(lambda m: m[0] if m[1] or m.start() == last[m[2]] else "", article)
+
+    # номера формул ставит MathJax. Если в PDF они вида (2.1) или (1a), сам он так не умеет, передаём готовые
     math_labels = set(re.findall(r"\\label\{([^}]*)\}", article))
-    tagged = force_tags or any("." in numbers.labels.get(html.unescape(label), "") for label in math_labels)
+    own = {label for row in re.split(r"\\\\|</span>", article) if "\\tag" in row  # номер задал сам автор
+           for label in re.findall(r"\\label\{([^}]*)\}", row)}
+    tagged = force_tags or any(not numbers.labels.get(html.unescape(label), "0").isdigit() for label in math_labels - own)
     if tagged:
         article = re.sub(r"\\label\{([^}]*)\}", lambda m: (
-            f"\\tag{{{numbers.labels[html.unescape(m[1])]}}}" if html.unescape(m[1]) in numbers.labels else "") + m[0],
+            f"\\tag{{{numbers.labels[html.unescape(m[1])]}}}" if m[1] not in own and html.unescape(m[1]) in numbers.labels else "") + m[0],
             article)
     anchors = {m[2]: m[1] for m in re.finditer(r'<(\w+)\b[^>]*\bid="([^"]*)"', article)}
 
@@ -104,6 +132,8 @@ def link_references(article, numbers, words, force_tags=False):
         key = html.unescape(label)
         number = numbers.labels.get(key, m[3])
         text = f'<a href="#{label}">{number}</a>' if label in anchors else number
+        if kind == "eqref":
+            return f"({text})"
         if not kind.startswith("ref+label"):
             return text
         # \cref и \autoref печатают слово перед номером, pandoc оставляет только номер

@@ -118,11 +118,13 @@ def link_references(article, numbers, words, warnings, force_tags=False):
     math_labels = set(re.findall(r"\\label\{([^}]*)\}", article))
     own = {label for row in re.split(r"\\\\|</span>", article) if "\\tag" in row  # номер задал сам автор
            for label in re.findall(r"\\label\{([^}]*)\}", row)}
-    tagged = force_tags or any(not numbers.labels.get(html.unescape(label), "0").isdigit() for label in math_labels - own)
+    # номер без цифр, например IV, это раздел: метка стоит после \end{align}, и LaTeX отнёс её не к формуле
+    tags = {label: number for label in math_labels - own
+            if re.search(r"\d", number := numbers.labels.get(html.unescape(label), ""))}
+    tagged = force_tags or not all(map(str.isdigit, tags.values()))
     if tagged:
-        article = re.sub(r"\\label\{([^}]*)\}", lambda m: (
-            f"\\tag{{{numbers.labels[html.unescape(m[1])]}}}" if m[1] not in own and html.unescape(m[1]) in numbers.labels else "") + m[0],
-            article)
+        article = re.sub(r"\\label\{([^}]*)\}",
+                         lambda m: (f"\\tag{{{tags[m[1]]}}}" if m[1] in tags else "") + m[0], article)
     anchors = {m[2]: m[1] for m in re.finditer(r'<(\w+)\b[^>]*\bid="([^"]*)"', article)}
 
     def reference(m):

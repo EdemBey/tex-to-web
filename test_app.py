@@ -166,7 +166,8 @@ class Test(unittest.TestCase):
     @unittest.skipUnless(tex.available(), "нужен LaTeX")
     def test_equation_tags(self):
         text, warnings = self.build({"main.tex": r"""\documentclass{article}\usepackage{amsmath}
-\newcommand{\supplement}{\setcounter{equation}{0}}\title{T}\begin{document}\maketitle
+\newcommand{\supplement}{\setcounter{equation}{0}}\renewcommand{\thesection}{\Roman{section}}
+\title{T}\begin{document}\maketitle\section{S}\begin{align}e\end{align}\begin{align}f\label{w}\end{align}\label{w}
 \begin{equation}\begin{split}a\\b\label{s}\end{split}\end{equation}
 \begin{equation}c\tag*{P}\label{p}\end{equation}
 \begin{equation}d\label{d} % old: \label{d}
@@ -178,7 +179,7 @@ class Test(unittest.TestCase):
         path = app.ARTICLES / "p/main.tex"
         text, _ = self.build({"main.tex": path.read_text().replace(r"\maketitle", r"\maketitle\setcounter{equation}{4}")},
                              latex=True)
-        for part in (r"\end{split}\tag{5}\label{s}", r"\tag*{P}\label{p}", r"\tag{6}\label{d}"):
+        for part in (r"\end{split}\tag{7}\label{s}", r"\tag*{P}\label{p}", r"\tag{8}\label{d}"):
             self.assertIn(part, text)
 
     def test_split_floats(self):

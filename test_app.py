@@ -1,5 +1,6 @@
 """python -m unittest"""
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -115,6 +116,30 @@ class Test(unittest.TestCase):
             self.add("other", bib=bib)
         self.assertIn("[1]", self.article("other"))
         self.assertIn("Список литературы", self.article(slug))
+
+    def test_author_year(self):
+        def cited(slug, preamble, bib):
+            main = MAIN.replace(r"\begin{document}", preamble + "\n\\begin{document}")
+            self.add(slug, bib=bib, main=main)
+            return re.sub(r"<[^>]+>", "", self.article(slug))
+        with patch.object(tex, "available", return_value=False):
+            for i, (preamble, bib) in enumerate((
+                (r"\usepackage[authoryear,round]{natbib}", r"\citep{knuth} \citet{knuth} \bibliographystyle{plainnat}\bibliography{refs}"),
+                (r"\usepackage{natbib}", r"\citep{knuth} \citet{knuth} \bibliographystyle{apalike}\bibliography{refs}"),
+                (r"\usepackage[backend=biber,style=apa]{biblatex}\addbibresource{refs.bib}",
+                 r"\parencite{knuth} \textcite{knuth} \printbibliography"),
+            )):
+                text = cited(f"apa{i}", preamble, bib)
+                self.assertIn("(Knuth, 1984) Knuth (1984)", text)
+                self.assertIn("Knuth, D. (1984). The TeXbook.", text)
+                self.assertIn('href="#ref-knuth"', self.article(f"apa{i}"))
+            for i, (preamble, bib) in enumerate((
+                (r"\usepackage[numbers]{natbib}", r"\bibliographystyle{apalike}\bibliography{refs}"),
+                ("%\\usepackage[authoryear]{natbib}", r"\bibliographystyle{plain}\bibliography{refs}"),
+                (r"\usepackage[style=ieee]{biblatex}\addbibresource{refs.bib}", r"\printbibliography"),
+                (r"\usepackage[authoryear]{natbib}", MANUAL),
+            )):
+                self.assertRegex(cited(f"numeric{i}", preamble, bib), r"работа\s\[1\]")
 
     def test_rebuilds_only_changes_and_dates_by_first_commit(self):
         def git(*command, day):

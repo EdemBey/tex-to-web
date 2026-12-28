@@ -84,6 +84,21 @@ def find_main(sources):
     return min(mains, key=lambda p: (p.name != "main.tex", len(p.parts), p.name))
 
 
+def author_year(everything, folder):
+    """Просит ли документ ссылки вида (Knuth, 1984) и есть ли для них .bib: из .bbl автора и год надёжно не достать."""
+    text = re.sub(r"(?<!\\)%.*", "", everything)
+    natbib = re.search(r"\\usepackage\s*\[([^\]]*)\]\s*\{natbib\}", text)
+    options = (natbib[1] if natbib else "") + "".join(re.findall(r"\\setcitestyle\s*\{([^}]*)\}", text))
+    if re.search(r"\b(numbers|super)\b", options):
+        return False
+    if not ("authoryear" in options or re.search(
+            r"\\bibliographystyle\s*\{apa|\\usepackage\s*\[[^\]]*\b(?:cite)?style\s*=\s*\{?(?:apa|authoryear)[^\]]*\]\s*\{biblatex\}", text)):
+        return False
+    names = re.findall(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", text)
+    files = [name.strip().removesuffix(".bib") + ".bib" for group in names for name in group.split(",")]
+    return bool(files) and all((folder / file).is_file() for file in files)
+
+
 def number_references(sources, main, heading):
     """Список литературы из .bbl или thebibliography: якоря и номера [1], как в PDF. False, если его нет."""
     bbl = main.with_suffix(".bbl")
@@ -297,7 +312,8 @@ def convert(source, out, date):
         if failed := tex.draw(sources, main):
             warnings.append(f"Не нарисовано рисунков TikZ и алгоритмов: {failed}")
         tex.expand(sources, main)
-        numbered = number_references(sources, main, references)
+        apa = author_year(everything, main.parent)
+        numbered = not apa and number_references(sources, main, references)
 
         command = [
             pypandoc.get_pandoc_path(), main.name, "--from=latex", "--to=html", "--mathjax", "--wrap=none", "--verbose",
@@ -305,7 +321,7 @@ def convert(source, out, date):
             "-V", f"added={date}", "-M", f"lang={lang}", *(["-V", "pdf=1"] if pdf else []),
         ]
         if not numbered:
-            command += ["--citeproc", f"--csl={ROOT / 'ieee.csl'}", "-M", "link-citations=true",
+            command += ["--citeproc", f"--csl={ROOT / ('apa.csl' if apa else 'ieee.csl')}", "-M", "link-citations=true",
                         "-M", f"reference-section-title={references}"]
 
         for path, text in sources.items():

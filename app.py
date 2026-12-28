@@ -27,7 +27,7 @@ from convert import ROOT, SITE_NAME, BadProject, convert, page, read_title
 PORT = 8000
 ARTICLES = ROOT / "articles"
 SITE = ROOT / "site"
-CODE = [ROOT / name for name in ("convert.py", "tex.py", "numbering.py", "article.html", "ieee.csl",
+CODE = [ROOT / name for name in ("convert.py", "tex.py", "numbering.py", "article.html", "ieee.csl", "apa.csl",
                              ".github/workflows/site.yml")]  # в workflow список пакетов LaTeX
 
 
